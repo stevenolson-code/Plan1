@@ -1,0 +1,58 @@
+# FirstPlan
+
+A 5-minute "first financial plan" for college students and young professionals. It walks a user through the same process a financial advisor uses (discovery, risk and behavior assessment, a prioritized plan, and coaching) and ends with a one-page plan they can save as a PDF.
+
+> Educational tool, not financial advice.
+
+## What it does
+
+1. **Discovery.** Income, spending, savings, debts, employer 401(k) match and goals.
+2. **Money personality quiz.** Seven questions that measure two separate things: risk *tolerance* (willingness) and risk *capacity* (time horizon), plus behavioral tendencies. The result is one of four personalities, each tied to a real behavioral finance bias:
+   - The Steady Builder → overconfidence
+   - The Thrill Seeker → herd behavior / FOMO
+   - The Cautious Guardian → loss aversion
+   - The Avoider → the ostrich effect
+3. **The plan.** A "waterfall" priority order: starter emergency fund → full 401(k) match → high-interest debt → full emergency fund → Roth IRA → higher-rate student loans → invest more. It simulates the user's monthly surplus month by month to estimate when each step is done.
+4. **Starter portfolio.** One of four model portfolios (Conservative to Aggressive), chosen by blending tolerance and capacity, never exceeding capacity.
+5. **Markets.** Two lessons with real(ish) history:
+   - Starting at 22 vs 32: compounding chart with an adjustable monthly amount.
+   - Crash replay: $10,000 in your portfolio through the 2008 Financial Crisis and 2020 COVID crash, compared with someone who panic-sold at the bottom.
+6. **One-page plan** formatted for printing / Save as PDF.
+
+## How it's built
+
+Deliberately simple: no framework, no server, no database.
+
+| File | What it's responsible for |
+| --- | --- |
+| `index.html` | The structure: every screen of the app, one `<section>` per step |
+| `styles.css` | All the visual design, the phone layout, and the print layout for the PDF |
+| `js/data.js` | The "facts": model portfolios, planning rules (e.g. 2026 Roth limit), historical market data |
+| `js/quiz.js` | Quiz questions, the four personalities, and the scoring logic |
+| `js/plan.js` | The planning engine: the month-by-month waterfall simulation |
+| `js/markets.js` | The compounding math, the crash simulation, and the charts |
+| `js/app.js` | The conductor: moves between steps, reads the form, renders results |
+| `vendor/chart.umd.js` | [Chart.js](https://www.chartjs.org/), an open-source charting library |
+
+**Why plain HTML/CSS/JavaScript?** It's the foundation every web framework is built on, so every line is readable without extra tooling, and the site loads instantly.
+
+**Why no server?** All the math runs in the user's browser. Nothing they type is sent or stored anywhere, which is the right default for personal financial data.
+
+**Why a print stylesheet instead of a PDF library?** The browser's "Save as PDF" already produces a crisp document. A few lines of CSS (`@media print`) hide everything except the one-pager.
+
+## Key formulas
+
+- **Compound growth with monthly contributions:** each month, `balance = balance × (1 + r/12) + contribution`.
+- **Loan payment:** `P × r / (1 − (1 + r)^−n)`, the standard amortization formula.
+- **Portfolio return in a month:** `stocks% × stock return + bonds% × bond return + cash% × cash return` (rebalanced monthly).
+
+## Running it locally
+
+Open `index.html` in a browser, or run `python3 -m http.server` in this folder and visit `http://localhost:8000`.
+
+## Data notes
+
+Market data is rounded month-end S&P 500 levels (plus about 2% a year in dividends) and approximate U.S. aggregate bond returns. It's accurate enough to show the shape of a crash and recovery, not for precise backtesting. Expected returns used for projections (4.5% to 7.5% depending on the portfolio) are deliberately cautious.
+
+---
+Built by Steven Olson.

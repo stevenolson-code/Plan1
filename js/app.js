@@ -1,0 +1,323 @@
+/* ==========================================================================
+   app.js — the "conductor". It moves between steps, reads the form,
+   runs the quiz, and paints the results onto the page.
+   ========================================================================== */
+
+const state = {
+  step: 0,
+  data: null,       // discovery answers
+  answers: [],      // quiz answer indexes
+  qIndex: 0,        // current quiz question
+  result: null,     // quiz score
+  plan: null,       // output of buildPlan()
+  crash: "gfc",
+};
+
+const $ = sel => document.querySelector(sel);
+const $$ = sel => Array.from(document.querySelectorAll(sel));
+
+// ---- Navigation -------------------------------------------------------------
+function goTo(n) {
+  // Guard rails: you can't see a plan before giving the inputs it needs
+  if (n >= 2 && !state.data) n = 1;
+  if (n >= 3 && !state.result) n = 2;
+
+  state.step = n;
+  $$(".step").forEach(s => s.classList.toggle("active", s.id === "step-" + n));
+  $$(".stepper button").forEach(b => {
+    const k = +b.dataset.goto;
+    b.classList.toggle("current", k === n);
+    b.classList.toggle("done", k < n);
+  });
+  document.body.classList.toggle("on-welcome", n === 0);
+
+  if (n === 2) renderQuestion();
+  if (n === 3) renderPlan();
+  if (n === 4) { renderCompounding(state); renderCrash(state, state.crash); }
+  if (n === 5) renderOnePager();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+document.addEventListener("click", e => {
+  const t = e.target.closest("[data-goto]");
+  if (!t) return;
+  e.preventDefault();
+  if (+t.dataset.goto === 2) { state.qIndex = 0; }
+  goTo(+t.dataset.goto);
+});
+
+// ---- Step 1: discovery form -----------------------------------------------
+const form = $("#discovery");
+
+function readForm() {
+  const f = new FormData(form);
+  const num = k => Math.max(0, parseFloat(String(f.get(k) || "").replace(/,/g, "")) || 0);
+  return {
+    name: (f.get("name") || "").trim(),
+    age: Math.round(num("age")),
+    status: f.get("status"),
+    stability: f.get("stability"),
+    takeHome: num("takeHome"),
+    spending: num("spending"),
+    cash: num("cash"),
+    invested: num("invested"),
+    ccBal: num("ccBal"), ccRate: num("ccRate"),
+    slBal: num("slBal"), slRate: num("slRate"),
+    otherBal: num("otherBal"), otherRate: num("otherRate"),
+    match: f.get("match"),
+    matchPct: num("matchPct"),
+    salary: num("salary"),
+    goals: f.getAll("goals"),
+  };
+}
+
+function updateFormHints() {
+  const d = readForm();
+  $$(".match-only").forEach(el => el.classList.toggle("show", d.match === "yes"));
+  const note = $("#surplus-note");
+  if (!d.takeHome || !d.spending) { note.textContent = ""; note.className = "inline-note"; return; }
+  const left = d.takeHome - d.spending;
+  note.className = "inline-note " + (left > 0 ? "good" : "bad");
+  note.textContent = left > 0
+    ? `You have ${fmt$(left)} a month to put to work. That's a ${Math.round(left / d.takeHome * 100)}% savings rate.`
+    : `You're spending ${left === 0 ? "everything" : fmt$(-left) + " more than"} you bring in. Your plan will start there.`;
+}
+form.addEventListener("input", updateFormHints);
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const d = readForm();
+  const err = $("#form-error");
+  if (!d.age || d.age < 15 || d.age > 70) return showErr("Please enter your age (15 to 70).", "age");
+  if (!d.takeHome) return showErr("Please enter your monthly take-home pay.", "takeHome");
+  if (!d.spending) return showErr("Please enter roughly what you spend each month.", "spending");
+  err.textContent = "";
+  state.data = d;
+  state.qIndex = 0;
+  goTo(2);
+
+  function showErr(msg, field) {
+    err.textContent = msg;
+    form.elements[field].focus();
+  }
+});
+
+// ---- Step 2: quiz ------------------------------------------------------------
+function renderQuestion() {
+  const i = state.qIndex;
+  const q = QUESTIONS[i];
+  $("#quiz-count").textContent = `Question ${i + 1} of ${QUESTIONS.length}`;
+  $("#quiz-bar").style.width = ((i) / QUESTIONS.length * 100) + "%";
+  $("#quiz-q").textContent = q.q;
+  $("#quiz-answers").innerHTML = q.a.map((a, k) =>
+    `<button class="answer ${state.answers[i] === k ? "picked" : ""}" data-k="${k}">
+       <span class="letter">${"ABCD"[k]}</span>${a.t}</button>`).join("");
+}
+
+$("#quiz-answers").addEventListener("click", e => {
+  const b = e.target.closest(".answer");
+  if (!b) return;
+  state.answers[state.qIndex] = +b.dataset.k;
+  $$(".answer").forEach(x => x.classList.toggle("picked", x === b));
+  setTimeout(() => {
+    if (state.qIndex < QUESTIONS.length - 1) {
+      state.qIndex++;
+      renderQuestion();
+    } else {
+      $("#quiz-bar").style.width = "100%";
+      state.result = scoreQuiz(state.answers, state.data.age);
+      goTo(3);
+    }
+  }, 220);
+});
+
+$("#quiz-back").addEventListener("click", () => {
+  if (state.qIndex > 0) { state.qIndex--; renderQuestion(); }
+  else goTo(1);
+});
+
+// ---- Step 3: the plan ---------------------------------------------------------
+const LEVEL_WORDS = ["low", "moderate", "high", "very high"];
+
+function renderPlan() {
+  const d = state.data, r = state.result;
+  state.plan = buildPlan(d);
+  const p = state.plan, persona = PERSONAS[r.persona], port = PORTFOLIOS[r.level];
+
+  $("#plan-title").textContent = d.name ? `${d.name}'s plan` : "Your plan";
+
+  // Personality card
+  $("#persona-card").innerHTML = `
+    <div class="persona-top">
+      <span class="persona-emoji">${persona.emoji}</span>
+      <div>
+        <p class="eyebrow">Your money personality</p>
+        <h3>${persona.name}</h3>
+        <span class="tag">${persona.bias}</span>
+      </div>
+    </div>
+    <p>${persona.summary}</p>
+    <p class="muted"><strong>Blind spot:</strong> ${persona.blindSpot}</p>
+    <div class="habits"><p class="eyebrow">3 habits built for you</p>
+      <ul>${persona.habits.map(h => `<li>${h}</li>`).join("")}</ul></div>`;
+
+  // Snapshot tiles
+  const s = p.snapshot;
+  const rateGoal = d.status === "student" ? 0.1 : 0.15;
+  const tiles = [
+    { k: "Left over each month", v: fmt$(s.surplus), lvl: s.surplus > 0 ? "good" : "bad",
+      hint: s.surplus > 0 ? "This is the fuel for your plan" : "Step zero: free up some room" },
+    { k: "Savings rate", v: Math.round(s.savingsRate * 100) + "%", lvl: s.savingsRate >= rateGoal ? "good" : s.savingsRate >= 0.05 ? "ok" : "bad",
+      hint: `Goal: ${rateGoal * 100}% or more` },
+    { k: "Emergency cushion", v: s.cushionMonths.toFixed(1) + " mo", lvl: s.cushionMonths >= p.efMonths ? "good" : s.cushionMonths >= 1 ? "ok" : "bad",
+      hint: `Goal: ${p.efMonths} months of spending` },
+    { k: "Net worth", v: fmt$(s.netWorth), lvl: s.netWorth >= 0 ? "good" : "ok",
+      hint: s.netWorth < 0 ? "Normal with student loans. It's a starting line, not a grade" : "What you own minus what you owe" },
+  ];
+  $("#snapshot").innerHTML = tiles.map(t =>
+    `<div class="stat ${t.lvl}"><span class="k">${t.k}</span><span class="v">${t.v}</span><span class="s">${t.hint}</span></div>`).join("");
+
+  // This month's money
+  const fm = p.firstMonth;
+  const parts = [
+    ["Starter emergency fund", fm.starter], ["401(k), to get the match", fm.match],
+    ["High-interest debt", fm.hi], ["Emergency fund", fm.ef], ["Roth IRA", fm.roth],
+    ["Extra on student loans", fm.sl], ["Investing & goals", fm.invest],
+  ].filter(x => x[1] >= 1);
+  $("#this-month").innerHTML = p.surplus > 0 ? `
+    <p class="eyebrow">This month, your ${fmt$(p.surplus)} goes to</p>
+    <div class="flow">${parts.map(([l, v]) => `<div class="flow-item" style="flex:${v}"><span class="v">${fmt$(v)}</span><span class="l">${l}</span></div>`).join("")}</div>` : `
+    <p class="eyebrow">Step zero</p>
+    <h4>Create some breathing room first</h4>
+    <p>Right now nothing is left over at the end of the month, so the first goal is finding even $100. Try the 50/30/20 check: about 50% of take-home for needs, 30% for wants, 20% for savings and debt. List your subscriptions, and look at your 3 biggest spending categories. Then come back and rerun your plan.</p>`;
+
+  // Priority list
+  $("#priorities").innerHTML = p.steps.map(st => {
+    let badge;
+    if (st.status === "done") badge = `<span class="badge done">✓ Already done</span>`;
+    else if (st.ongoing && st.id === "roth" && st.startsAfter > 0) badge = `<span class="badge">Starts ~${monthsFromNow(st.startsAfter)}</span>`;
+    else if (st.ongoing && st.monthly >= 1) badge = `<span class="badge go">${fmt$(st.monthly)}/mo</span>`;
+    else if (st.ongoing || st.status === "ongoing") badge = `<span class="badge">Ongoing</span>`;
+    else if (st.when === 0) badge = `<span class="badge done">✓ Done</span>`;
+    else if (st.when) badge = `<span class="badge go">Done by ${monthsFromNow(st.when)}</span>`;
+    else badge = `<span class="badge">Later</span>`;
+    return `<li class="prio ${st.status === "done" ? "is-done" : ""}">
+      <span class="prio-icon">${st.icon}</span>
+      <div class="prio-body"><div class="prio-head"><h4>${st.title}</h4>${badge}</div><p>${st.why}</p></div></li>`;
+  }).join("");
+
+  // Risk meter + allocation
+  $("#risk-meter").innerHTML = `
+    <div class="meter">${PORTFOLIOS.map((x, i) => `<div class="seg-m ${i === r.level ? "on" : ""} ${i < r.level ? "fill" : ""}">${x.name}</div>`).join("")}</div>
+    <p><strong>Your profile: ${port.name}.</strong> ${port.blurb}</p>
+    <p class="muted">Advisors weigh two things. Your <strong>willingness</strong> to take risk (from the quiz) is <strong>${LEVEL_WORDS[r.tolerance]}</strong>. Your <strong>ability</strong> to take risk (how long until you need the money) is <strong>${LEVEL_WORDS[r.capacity]}</strong>. Your profile blends the two, but never goes beyond what your timeline can handle.</p>`;
+  renderAllocation(port);
+  $("#alloc-list").innerHTML = Object.keys(port.mix).filter(k => port.mix[k] > 0).map(k =>
+    `<div class="alloc-row"><span class="dot" style="background:${ASSET_INFO[k].color}"></span>
+      <span class="pct-v">${port.mix[k]}%</span>
+      <span><strong>${ASSET_INFO[k].label}</strong><br><small>${ASSET_INFO[k].example}</small></span></div>`).join("") +
+    `<p class="tip">💡 Want it even simpler? A single <strong>target-date index fund</strong> for the year you'll retire holds a similar mix and adjusts it for you over time.</p>`;
+
+  // Default the compounding slider to what they'd put in a Roth
+  const rothStep = p.steps.find(x => x.id === "roth");
+  const guess = Math.min(1500, Math.max(50, Math.round((rothStep.monthly || 200) / 25) * 25));
+  $("#cmp-amount").value = guess;
+}
+
+// ---- Step 4: market controls ---------------------------------------------------
+$("#cmp-amount").addEventListener("input", () => renderCompounding(state));
+$$(".seg-btn").forEach(b => b.addEventListener("click", () => {
+  state.crash = b.dataset.crash;
+  $$(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
+  renderCrash(state, state.crash);
+}));
+
+// ---- Step 5: one-page plan -----------------------------------------------------
+function renderOnePager() {
+  const d = state.data, r = state.result, p = state.plan || buildPlan(d);
+  const persona = PERSONAS[r.persona], port = PORTFOLIOS[r.level];
+  const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+
+  const monthly = +$("#cmp-amount").value || 200;
+  const early = growthPath(22, monthly, port.expectedReturn), late = growthPath(32, monthly, port.expectedReturn);
+  const crash = simulateCrash("gfc", port.mix);
+  const cost = crash.yours[crash.yours.length - 1] - crash.panic[crash.panic.length - 1];
+
+  const stepRows = p.steps.map((st, i) => {
+    let when = "Ongoing";
+    if (st.status === "done" || st.when === 0) when = "✓ Done";
+    else if (st.id === "roth" && st.startsAfter > 0) when = "From " + monthsFromNow(st.startsAfter);
+    else if (st.ongoing && st.monthly >= 1) when = fmt$(st.monthly) + "/mo";
+    else if (st.when) when = "By " + monthsFromNow(st.when);
+    else if (!st.ongoing && st.status !== "ongoing") when = "Later";
+    return `<tr><td class="n">${i + 1}</td><td>${st.title}</td><td class="w">${when}</td></tr>`;
+  }).join("");
+
+  $("#onepager").innerHTML = `
+    <header class="op-head">
+      <div>
+        <p class="op-brand">FirstPlan</p>
+        <h2>${d.name ? d.name + "'s" : "My"} first financial plan</h2>
+      </div>
+      <p class="op-date">${today}<br>Age ${d.age}</p>
+    </header>
+
+    <div class="op-stats">
+      <div><span>Left over / month</span><strong>${fmt$(p.snapshot.surplus)}</strong></div>
+      <div><span>Savings rate</span><strong>${Math.round(p.snapshot.savingsRate * 100)}%</strong></div>
+      <div><span>Emergency cushion</span><strong>${p.snapshot.cushionMonths.toFixed(1)} mo</strong></div>
+      <div><span>Net worth</span><strong>${fmt$(p.snapshot.netWorth)}</strong></div>
+    </div>
+
+    <section>
+      <h3>My priority order</h3>
+      <table class="op-table">${stepRows}</table>
+    </section>
+
+    <div class="op-cols">
+      <section>
+        <h3>My money personality</h3>
+        <p><strong>${persona.emoji} ${persona.name}</strong> · ${persona.bias.replace("Watch out for: ", "watch for ")}</p>
+        <ul>${persona.habits.map(h => `<li>${h}</li>`).join("")}</ul>
+      </section>
+      <section>
+        <h3>My starter portfolio · ${port.name}</h3>
+        <ul class="op-alloc">${Object.keys(port.mix).filter(k => port.mix[k] > 0).map(k =>
+          `<li><span class="dot" style="background:${ASSET_INFO[k].color}"></span><strong>${port.mix[k]}%</strong> ${ASSET_INFO[k].label}</li>`).join("")}</ul>
+        <p class="op-small">Or one target-date index fund. Invest automatically, every month.</p>
+      </section>
+    </div>
+
+    <section class="op-remember">
+      <h3>Remember</h3>
+      <p>⏳ <strong>Start early.</strong> ${fmt$(monthly)}/mo from 22 grows to about ${fmtK(early.final)} by 65, versus ${fmtK(late.final)} starting at 32.</p>
+      <p>🧘 <strong>Stay invested.</strong> In 2008, panic-selling ${fmt$(10000)} in this mix at the bottom cost about ${fmt$(cost)} by 2013.</p>
+      <p>🔁 <strong>Check in</strong> every 3 months, and rerun this plan after any raise, new job or big life change.</p>
+    </section>
+
+    <p class="op-disclaimer">Educational tool, not financial advice. Based on simplified rules of thumb and approximate historical data. Projections are estimates, not guarantees.</p>`;
+}
+
+$("#print-btn").addEventListener("click", () => window.print());
+
+// ---- Demo mode: fill in an example person in one click ------------------------
+$("#demo-btn").addEventListener("click", () => {
+  const sample = {
+    name: "Maya", age: 23, status: "fulltime", stability: "steady",
+    takeHome: 3400, spending: 2650, cash: 1200, invested: 500,
+    ccBal: 2400, ccRate: 24, slBal: 28000, slRate: 5.5, otherBal: 0, otherRate: 8,
+    match: "yes", matchPct: 4, salary: 55000,
+  };
+  for (const k in sample) if (form.elements[k]) form.elements[k].value = sample[k];
+  $$('input[name="goals"]').forEach(c => { c.checked = ["emergency", "debt", "home", "invest"].includes(c.value); });
+  updateFormHints();
+  state.data = readForm();
+  state.answers = [2, 0, 3, 1, 2, 3, 3];
+  state.qIndex = 0;
+  state.result = scoreQuiz(state.answers, state.data.age);
+  goTo(3);
+});
+
+// Start on the welcome screen
+updateFormHints();
+goTo(0);

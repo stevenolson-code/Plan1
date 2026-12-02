@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>FirstPlan · Your first financial plan</title>
+  <meta name="description" content="A 5-minute first financial plan for college students and young professionals: money personality, priorities, starter portfolio and market history.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230f2a44'/><path d='M8 22l6-6 4 4 7-9' stroke='%2334c38f' stroke-width='3' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+</head>
+<body>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <a class="brand" href="#" data-goto="0">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8"/><path d="M8 22l6-6 4 4 7-9"/></svg>
+      </span>
+      FirstPlan
+    </a>
+    <nav class="stepper" aria-label="Progress">
+      <button data-goto="1"><span>1</span><em>About you</em></button>
+      <button data-goto="2"><span>2</span><em>Personality</em></button>
+      <button data-goto="3"><span>3</span><em>Your plan</em></button>
+      <button data-goto="4"><span>4</span><em>Markets</em></button>
+      <button data-goto="5"><span>5</span><em>One-pager</em></button>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- ============ STEP 0: WELCOME ============ -->
+    <section class="step active" id="step-0">
+      <div class="hero">
+        <p class="eyebrow">For college students &amp; young professionals</p>
+        <h1>Your first financial plan,<br><span class="hl">in about 5 minutes.</span></h1>
+        <p class="lead">Financial advisors rarely have time for clients just starting out. FirstPlan walks you through the same process they use: getting to know you, understanding how you think about money, and turning that into clear next steps.</p>
+        <div class="hero-actions">
+          <button class="btn primary big" data-goto="1">Start my plan</button>
+          <button class="btn ghost big" id="demo-btn">See an example (Maya, 23)</button>
+        </div>
+        <ol class="how">
+          <li><strong>Discovery.</strong> Income, debt, savings and goals.</li>
+          <li><strong>Money personality.</strong> A short quiz on risk and behavior.</li>
+          <li><strong>Your plan.</strong> What to do first, second, third, with dates.</li>
+          <li><strong>Markets.</strong> Why starting early and staying invested matter.</li>
+          <li><strong>One-page plan</strong> you can save as a PDF.</li>
+        </ol>
+        <p class="privacy">🔒 Everything runs in your browser. Nothing you type is sent or saved anywhere.</p>
+      </div>
+    </section>
+
+    <!-- ============ STEP 1: DISCOVERY ============ -->
+    <section class="step" id="step-1">
+      <div class="step-head">
+        <p class="eyebrow">Step 1 of 5 · Discovery</p>
+        <h2>Let's get to know you</h2>
+        <p class="sub">Rough numbers are fine. Monthly amounts are what actually hits your account.</p>
+      </div>
+
+      <form id="discovery" class="card form" novalidate>
+        <fieldset>
+          <legend>About you</legend>
+          <div class="grid2">
+            <label>First name <small>(optional, for your plan)</small>
+              <input name="name" type="text" placeholder="Maya" autocomplete="given-name">
+            </label>
+            <label>Age
+              <input name="age" type="number" min="15" max="70" placeholder="23" required>
+            </label>
+            <label>Right now I'm…
+              <select name="status">
+                <option value="student">A student</option>
+                <option value="fulltime" selected>Working full-time</option>
+                <option value="parttime">Working part-time</option>
+              </select>
+            </label>
+            <label>My income is…
+              <select name="stability">
+                <option value="steady">Steady (salary)</option>
+                <option value="variable">Variable (tips, gigs, commission)</option>
+              </select>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Monthly cash flow</legend>
+          <div class="grid2">
+            <label>Monthly take-home pay <small>(after taxes)</small>
+              <div class="money"><input name="takeHome" type="number" min="0" step="50" placeholder="3,400" required></div>
+            </label>
+            <label>Monthly spending <small>(rent, food, bills, fun, loan minimums)</small>
+              <div class="money"><input name="spending" type="number" min="0" step="50" placeholder="2,700" required></div>
+            </label>
+          </div>
+          <p class="inline-note" id="surplus-note"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>What you have</legend>
+          <div class="grid2">
+            <label>Cash savings <small>(checking + savings)</small>
+              <div class="money"><input name="cash" type="number" min="0" step="100" placeholder="1,500"></div>
+            </label>
+            <label>Already invested <small>(401k, IRA, brokerage)</small>
+              <div class="money"><input name="invested" type="number" min="0" step="100" placeholder="0"></div>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>What you owe</legend>
+          <div class="grid3">
+            <label>Credit card balance
+              <div class="money"><input name="ccBal" type="number" min="0" step="100" placeholder="0"></div>
+            </label>
+            <label>Credit card APR
+              <div class="pct"><input name="ccRate" type="number" min="0" max="40" step="0.1" value="24"></div>
+            </label>
+            <span class="spacer"></span>
+            <label>Student loans
+              <div class="money"><input name="slBal" type="number" min="0" step="500" placeholder="0"></div>
+            </label>
+            <label>Student loan rate
+              <div class="pct"><input name="slRate" type="number" min="0" max="20" step="0.1" value="6.5"></div>
+            </label>
+            <span class="spacer"></span>
+            <label>Other debt <small>(car, personal loan)</small>
+              <div class="money"><input name="otherBal" type="number" min="0" step="100" placeholder="0"></div>
+            </label>
+            <label>Other debt rate
+              <div class="pct"><input name="otherRate" type="number" min="0" max="40" step="0.1" value="8"></div>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Work benefits</legend>
+          <div class="grid2">
+            <label>Does your employer match 401(k) contributions?
+              <select name="match">
+                <option value="no">No / no 401(k)</option>
+                <option value="unsure">Not sure</option>
+                <option value="yes">Yes</option>
+              </select>
+            </label>
+            <span></span>
+            <label class="match-only">Match up to <small>(% of salary)</small>
+              <div class="pct"><input name="matchPct" type="number" min="0" max="15" step="0.5" value="4"></div>
+            </label>
+            <label class="match-only">Annual salary <small>(before tax)</small>
+              <div class="money"><input name="salary" type="number" min="0" step="1000" placeholder="55,000"></div>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>What matters to you? <small>(pick any)</small></legend>
+          <div class="chips" id="goal-chips">
+            <label class="chip"><input type="checkbox" name="goals" value="emergency"><span>🛟 Safety net</span></label>
+            <label class="chip"><input type="checkbox" name="goals" value="debt"><span>⛓️ Be debt-free</span></label>
+            <label class="chip"><input type="checkbox" name="goals" value="home"><span>🏡 Buy a home</span></label>
+            <label class="chip"><input type="checkbox" name="goals" value="retire"><span>🌴 Retire comfortably</span></label>
+            <label class="chip"><input type="checkbox" name="goals" value="travel"><span>✈️ Travel / big purchase</span></label>
+            <label class="chip"><input type="checkbox" name="goals" value="invest"><span>📈 Start investing</span></label>
+          </div>
+        </fieldset>
+
+        <p class="form-error" id="form-error" role="alert"></p>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" data-goto="0">Back</button>
+          <button type="submit" class="btn primary">Next: money personality</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ============ STEP 2: QUIZ ============ -->
+    <section class="step" id="step-2">
+      <div class="step-head">
+        <p class="eyebrow">Step 2 of 5 · Money personality</p>
+        <h2>How do you think about money?</h2>
+        <p class="sub">There are no wrong answers. Go with your gut, not what you think you <em>should</em> say.</p>
+      </div>
+      <div class="card quiz">
+        <div class="quiz-progress"><div id="quiz-bar"></div></div>
+        <p class="quiz-count" id="quiz-count"></p>
+        <h3 id="quiz-q"></h3>
+        <div class="answers" id="quiz-answers"></div>
+        <div class="nav-row">
+          <button type="button" class="btn ghost" id="quiz-back">Back</button>
+          <span></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ STEP 3: PLAN ============ -->
+    <section class="step" id="step-3">
+      <div class="step-head">
+        <p class="eyebrow">Step 3 of 5 · Your plan</p>
+        <h2 id="plan-title">Your plan</h2>
+      </div>
+
+      <div class="card persona" id="persona-card"></div>
+
+      <h3 class="section-title">Your financial snapshot</h3>
+      <div class="stats" id="snapshot"></div>
+
+      <h3 class="section-title">Your priority order</h3>
+      <p class="sub">Every dollar you can save goes to the first unfinished step, then spills into the next. It's the order most planners use, based on which move gives you the best "return" for the risk.</p>
+      <div class="card this-month" id="this-month"></div>
+      <ol class="priorities" id="priorities"></ol>
+
+      <h3 class="section-title">Your starter portfolio</h3>
+      <div class="card portfolio">
+        <div class="risk-meter" id="risk-meter"></div>
+        <div class="portfolio-body">
+          <div class="donut-wrap"><canvas id="alloc-chart" aria-label="Portfolio allocation chart" role="img"></canvas></div>
+          <div id="alloc-list"></div>
+        </div>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="btn ghost" data-goto="2">Retake quiz</button>
+        <button type="button" class="btn primary" data-goto="4">Next: see it in the markets</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 4: MARKETS ============ -->
+    <section class="step" id="step-4">
+      <div class="step-head">
+        <p class="eyebrow">Step 4 of 5 · Markets</p>
+        <h2>Two lessons from market history</h2>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Lesson 1: Time is your biggest asset</h3>
+        <p class="sub">The same monthly amount, invested in your starter portfolio, starting at 22 versus 32. Both stop at 65.</p>
+        <div class="controls">
+          <label>Invest per month
+            <input type="range" id="cmp-amount" min="25" max="1500" step="25" value="200">
+            <output id="cmp-amount-out">$200</output>
+          </label>
+        </div>
+        <div class="chart-box"><canvas id="compound-chart" role="img" aria-label="Compounding comparison chart"></canvas></div>
+        <div class="callouts two" id="compound-callouts"></div>
+        <p class="fine" id="compound-fine"></p>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Lesson 2: Crashes hurt. Panic hurts more.</h3>
+        <p class="sub">$10,000 in your starter portfolio, replayed through real crashes. The red line is the same portfolio, but sold in fear at the bottom and bought back once things "felt safe" six months later.</p>
+        <div class="seg" role="tablist">
+          <button class="seg-btn active" data-crash="gfc">2008 Financial Crisis</button>
+          <button class="seg-btn" data-crash="covid">2020 COVID Crash</button>
+        </div>
+        <div class="chart-box"><canvas id="crash-chart" role="img" aria-label="Crash simulation chart"></canvas></div>
+        <div class="callouts" id="crash-callouts"></div>
+        <p class="fine">Approximate monthly data. Stocks are modeled with the S&amp;P 500 including dividends, bonds with the U.S. aggregate bond market. Portfolio rebalanced monthly. Past performance doesn't guarantee future results.</p>
+      </div>
+
+      <div class="nav-row">
+        <button type="button" class="btn ghost" data-goto="3">Back to plan</button>
+        <button type="button" class="btn primary" data-goto="5">Next: my one-page plan</button>
+      </div>
+    </section>
+
+    <!-- ============ STEP 5: ONE-PAGER ============ -->
+    <section class="step" id="step-5">
+      <div class="step-head">
+        <p class="eyebrow">Step 5 of 5 · Take it with you</p>
+        <h2>Your one-page plan</h2>
+        <p class="sub">Save it as a PDF and stick it somewhere you'll see it. Choose "Save as PDF" in the print window.</p>
+        <div class="hero-actions">
+          <button class="btn primary" id="print-btn">Download PDF</button>
+          <button class="btn ghost" data-goto="1">Start over with new numbers</button>
+        </div>
+      </div>
+      <article class="onepager" id="onepager"></article>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <p><strong>Educational tool, not financial advice.</strong> FirstPlan uses simplified rules of thumb and approximate historical data. Your situation may be different, so talk to a licensed professional before making big decisions.</p>
+    <p>Built by Steven Olson</p>
+  </footer>
+
+  <script src="vendor/chart.umd.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/plan.js"></script>
+  <script src="js/markets.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
