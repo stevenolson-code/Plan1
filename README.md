@@ -55,4 +55,4 @@ Open `index.html` in a browser, or run `python3 -m http.server` in this folder a
 Market data is rounded month-end S&P 500 levels (plus about 2% a year in dividends) and approximate U.S. aggregate bond returns. It's accurate enough to show the shape of a crash and recovery, not for precise backtesting. Expected returns used for projections (4.5% to 7.5% depending on the portfolio) are deliberately cautious.
 
 ---
-Built by Steven Olson. Live site: https://stevenolson-code.github.io/plan1/
+Built by Steven Olson. Live site: https://stevenolson-code.github.io/Plan1/
