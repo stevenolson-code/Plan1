@@ -1,7 +1,7 @@
 /* ==========================================================================
    share.js — the shareable "money personality" card.
 
-   Why this exists: it's FirstStep's built-in growth loop. A user who shares
+   Why this exists: it's FirstPlan's built-in growth loop. A user who shares
    their personality brings friends to take the quiz, and the link carries
    ?ref=share so we can count how many visits came from shares.
 
@@ -84,7 +84,7 @@ async function drawShareCard(personaKey) {
   ctx.fillText("What's yours?", W / 2, 1180);
   ctx.fillStyle = "#b5c3d3";
   ctx.font = font(500, 36);
-  ctx.fillText("Take the 5-minute FirstStep quiz", W / 2, 1240);
+  ctx.fillText("Take the 5-minute FirstPlan quiz", W / 2, 1240);
   ctx.fillStyle = "#5eead4";
   ctx.font = font(700, 34);
   ctx.fillText(location.host + location.pathname.replace(/index\.html$/, ""), W / 2, 1296);
@@ -119,9 +119,9 @@ async function openSharePanel() {
   const panel = $("#share-panel");
   const canvas = await drawShareCard(key);
   const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
-  const file = new File([blob], `firststep-${key}.png`, { type: "image/png" });
+  const file = new File([blob], `firstplan-${key}.png`, { type: "image/png" });
   const link = shareLink(key);
-  const text = `I got ${PERSONAS[key].name} on FirstStep. What's your money personality?`;
+  const text = `I got ${PERSONAS[key].name} on FirstPlan. What's your money personality?`;
 
   $("#share-img").src = URL.createObjectURL(blob);
   $("#share-link").value = link;

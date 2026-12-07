@@ -169,7 +169,7 @@ $("#quiz-answers").addEventListener("click", e => {
       renderQuestion();
     } else {
       $("#quiz-bar").style.width = "100%";
-      state.result = scoreQuiz(state.answers, state.data.age);
+      state.result = scoreQuiz(state.answers, state.data.age, state.data);
       goTo(3);
     }
   }, 220);
@@ -219,7 +219,8 @@ function renderPlan() {
   $("#risk-meter").innerHTML = `
     <div class="meter">${PORTFOLIOS.map((x, i) => `<div class="seg-m ${i === r.level ? "on" : ""} ${i < r.level ? "fill" : ""}">${x.name}</div>`).join("")}</div>
     <p><strong>Your profile: ${port.name}.</strong> ${port.blurb}</p>
-    <p class="muted">Advisors weigh two things. Your <strong>willingness</strong> to take risk (from the quiz) is <strong>${LEVEL_WORDS[r.tolerance]}</strong>. Your <strong>ability</strong> to take risk (how long until you need the money) is <strong>${LEVEL_WORDS[r.capacity]}</strong>. Your profile blends the two, but never goes beyond what your timeline can handle.</p>`;
+    <p class="muted">Advisors weigh two things. Your <strong>willingness</strong> to take risk (from the quiz) is <strong>${LEVEL_WORDS[r.tolerance]}</strong>. Your <strong>ability</strong> to take risk (your time horizon and financial cushion) is <strong>${LEVEL_WORDS[r.capacity]}</strong>. Your profile blends the two, but never goes beyond what your situation can handle.</p>
+    ${r.capacityReasons && r.capacityReasons.length ? `<p class="muted small">We lowered your ability one level because ${r.capacityReasons.join(", and ")}. Finishing the first steps of your plan raises it again.</p>` : ""}`;
   renderAllocation(port);
   $("#alloc-list").innerHTML = Object.keys(port.mix).filter(k => port.mix[k] > 0).map(k =>
     `<div class="alloc-row"><span class="dot" style="background:${ASSET_INFO[k].color}"></span>
@@ -393,7 +394,7 @@ function renderOnePager() {
   $("#onepager").innerHTML = `
     <header class="op-head">
       <div>
-        <p class="op-brand">FirstStep</p>
+        <p class="op-brand">FirstPlan</p>
         <h2>${d.name ? escapeHTML(d.name) + "'s" : "My"} first financial plan</h2>
       </div>
       <p class="op-date">${today}<br>Age ${d.age}</p>
@@ -455,9 +456,9 @@ $("#demo-btn").addEventListener("click", () => {
   updateFormHints();
   state.data = readForm();
   state.whatIf = { cut: 0, raise: 0 };
-  state.answers = [2, 0, 3, 1, 2, 3, 3];
+  state.answers = [2, 0, 3, 0, 2, 2, 3]; // calm in a crash, but FOMO habits: a Thrill Seeker
   state.qIndex = 0;
-  state.result = scoreQuiz(state.answers, state.data.age);
+  state.result = scoreQuiz(state.answers, state.data.age, state.data);
   goTo(3);
 });
 

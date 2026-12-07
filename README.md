@@ -1,4 +1,4 @@
-# FirstStep
+# FirstPlan
 
 A 5-minute "first financial plan" for college students and young professionals. It walks a user through the same process a financial advisor uses (discovery, risk and behavior assessment, a prioritized plan, and coaching) and ends with a one-page plan they can save as a PDF.
 
@@ -7,7 +7,7 @@ A 5-minute "first financial plan" for college students and young professionals. 
 ## What it does
 
 1. **Discovery.** Income, spending, savings, debts, employer 401(k) match and goals.
-2. **Money personality quiz.** Seven questions that measure two separate things: risk *tolerance* (willingness) and risk *capacity* (time horizon), plus behavioral tendencies. The result is one of four personalities, each tied to a real behavioral finance bias:
+2. **Money personality quiz.** Seven questions, each measuring exactly one thing: 3 on risk *tolerance* (willingness), 3 on behavior, and 1 on time horizon for risk *capacity* (ability). Capacity also drops one level if the discovery form shows less than a month of savings, high-interest debt or variable income. Behavior questions give every personality exactly one answer, so none is favored. The result is one of four personalities, each tied to a real behavioral finance bias:
    - The Steady Builder → overconfidence
    - The Thrill Seeker → herd behavior / FOMO
    - The Cautious Guardian → loss aversion
