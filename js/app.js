@@ -35,6 +35,7 @@ function goTo(n) {
   if (n === 3) renderPlan();
   if (n === 4) { renderCompounding(state); renderCrash(state, state.crash); }
   if (n === 5) renderOnePager();
+  saveProgress();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -225,11 +226,12 @@ function renderPlan() {
 }
 
 // ---- Step 4: market controls ---------------------------------------------------
-$("#cmp-amount").addEventListener("input", () => renderCompounding(state));
+$("#cmp-amount").addEventListener("input", () => { renderCompounding(state); saveProgress(); });
 $$(".seg-btn").forEach(b => b.addEventListener("click", () => {
   state.crash = b.dataset.crash;
   $$(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
   renderCrash(state, state.crash);
+  saveProgress();
 }));
 
 // ---- Step 5: one-page plan -----------------------------------------------------
@@ -257,7 +259,7 @@ function renderOnePager() {
     <header class="op-head">
       <div>
         <p class="op-brand">FirstPlan</p>
-        <h2>${d.name ? d.name + "'s" : "My"} first financial plan</h2>
+        <h2>${d.name ? escapeHTML(d.name) + "'s" : "My"} first financial plan</h2>
       </div>
       <p class="op-date">${today}<br>Age ${d.age}</p>
     </header>
@@ -318,6 +320,72 @@ $("#demo-btn").addEventListener("click", () => {
   goTo(3);
 });
 
-// Start on the welcome screen
+// ---- Saving progress on this device (localStorage) -----------------------------
+// localStorage is a small key-value store built into every browser. Data put
+// there stays on this device only (it is never sent to a server) and survives
+// a page refresh. We save after every step so a refresh doesn't wipe the plan.
+const SAVE_KEY = "firstplan:v1";
+
+function saveProgress() {
+  if (!state.data) return; // nothing worth saving yet
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      step: state.step, data: state.data, answers: state.answers,
+      qIndex: state.qIndex, result: state.result, crash: state.crash,
+      cmpAmount: $("#cmp-amount").value, savedAt: Date.now(),
+    }));
+  } catch (e) { /* private browsing or storage full: the app still works, it just won't remember */ }
+}
+
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)); }
+  catch (e) { return null; }
+}
+
+function clearProgress() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+}
+
+// Put saved answers back into the form fields so step 1 looks filled in
+function fillForm(d) {
+  for (const k in d) {
+    const el = form.elements[k];
+    if (!el || k === "goals") continue;
+    el.value = d[k];
+  }
+  $$('input[name="goals"]').forEach(c => { c.checked = (d.goals || []).includes(c.value); });
+}
+
+function restore(saved) {
+  state.data = saved.data;
+  state.answers = saved.answers || [];
+  state.qIndex = Math.min(saved.qIndex || 0, QUESTIONS.length - 1);
+  state.result = saved.result || null;
+  state.crash = saved.crash || "gfc";
+  $$(".seg-btn").forEach(x => x.classList.toggle("active", x.dataset.crash === state.crash));
+  fillForm(state.data);
+  updateFormHints();
+}
+
+// Start on the welcome screen, offering to pick up where they left off
 updateFormHints();
+const saved = loadProgress();
+if (saved && saved.data) {
+  restore(saved);
+  $("#resume-box").hidden = false;
+  $("#resume-title").textContent = saved.data.name ? `Welcome back, ${saved.data.name}!` : "Welcome back!";
+  $("#resume-btn").addEventListener("click", () => {
+    if (state.result) renderPlan();              // sets up the plan + suggested slider amount
+    if (saved.cmpAmount) $("#cmp-amount").value = saved.cmpAmount; // then put their own amount back
+    goTo(Math.max(1, saved.step || 1));
+  });
+  $("#clear-btn").addEventListener("click", () => {
+    clearProgress();
+    Object.assign(state, { data: null, answers: [], qIndex: 0, result: null, plan: null, crash: "gfc" });
+    form.reset();
+    updateFormHints();
+    $("#resume-box").hidden = true;
+  });
+}
 goTo(0);
+

@@ -195,6 +195,12 @@ function fmtK(n) {
   if (Math.abs(n) >= 1e4) return "$" + Math.round(n / 1000) + "K";
   return fmt$(n);
 }
+// Turn text the user typed into safe text before putting it inside HTML.
+// Without this, a "name" like <img src=x onerror=alert(1)> would run as code.
+function escapeHTML(str) {
+  return String(str).replace(/[&<>"']/g, c =>
+    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
 function monthsFromNow(m) {
   const dt = new Date();
   dt.setDate(1);
