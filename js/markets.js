@@ -2,7 +2,7 @@
    markets.js — the two market history lessons, drawn with Chart.js.
    ========================================================================== */
 
-const CHART_COLORS = { early: "#34c38f", late: "#3a7ca5", you: "#f2a541", stocks: "#0f2a44", panic: "#e4572e" };
+const CHART_COLORS = { early: "#0f766e", late: "#94a3b8", you: "#0f172a", stocks: "#64748b", panic: "#b91c1c" };
 let compoundChart = null, crashChart = null, allocChart = null;
 
 // ---- Lesson 1: compounding ------------------------------------------------
@@ -155,7 +155,7 @@ function chartOptions({ xTitle, tooltipTitle, maxTicks = 10 }) {
     },
     scales: {
       x: { title: { display: !!xTitle, text: xTitle }, grid: { display: false }, ticks: { maxTicksLimit: maxTicks, autoSkip: true, maxRotation: 0, font: { family: "Inter" } } },
-      y: { ticks: { callback: v => fmtK(v), font: { family: "Inter" } }, grid: { color: "#eef0f3" } },
+      y: { ticks: { callback: v => fmtK(v), font: { family: "Inter" } }, grid: { color: "#f1f5f9" } },
     },
   };
 }

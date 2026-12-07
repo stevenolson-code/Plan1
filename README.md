@@ -1,4 +1,4 @@
-# FirstPlan
+# FirstStep
 
 A 5-minute "first financial plan" for college students and young professionals. It walks a user through the same process a financial advisor uses (discovery, risk and behavior assessment, a prioritized plan, and coaching) and ends with a one-page plan they can save as a PDF.
 

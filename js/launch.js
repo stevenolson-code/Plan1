@@ -52,7 +52,7 @@ function setupWaitlist() {
       f.querySelector("button").disabled = true;
       try {
         const r = await insertRow("waitlist", { email, persona: currentPersona(), source: SOURCE });
-        msg.textContent = r === "duplicate" ? "You're already on the list. 👍" : "You're on the list! We'll email you in about 3 months for a check-in.";
+        msg.textContent = r === "duplicate" ? "You're already on the list." : "You're on the list! We'll email you in about 3 months for a check-in.";
         msg.className = "wl-msg good";
         f.reset();
         try { localStorage.setItem("fp-joined", "1"); } catch (e2) { /* ignore */ }
@@ -76,7 +76,7 @@ function setupFeedback() {
 
   f.querySelectorAll(".fb-star").forEach(s => s.addEventListener("click", () => {
     rating = +s.dataset.v;
-    f.querySelectorAll(".fb-star").forEach(x => x.classList.toggle("on", +x.dataset.v <= rating));
+    f.querySelectorAll(".fb-star").forEach(x => x.classList.toggle("on", +x.dataset.v === rating));
   }));
 
   f.addEventListener("submit", async e => {

@@ -81,7 +81,7 @@ const QUESTIONS = [
 const PERSONAS = {
   steady: {
     name: "The Steady Builder",
-    emoji: "🧱",
+    icon: "layers",
     bias: "Watch out for: overconfidence",
     summary: "You have a system and you stick to it. That's the single most valuable trait in investing, because most returns are lost to emotional decisions, not bad picks.",
     blindSpot: "Because things are working, it's easy to set it and forget it for too long. Your plan needs a check-up when your life changes.",
@@ -93,7 +93,7 @@ const PERSONAS = {
   },
   fomo: {
     name: "The Thrill Seeker",
-    emoji: "🚀",
+    icon: "bolt",
     bias: "Watch out for: herd behavior & FOMO",
     summary: "You're excited by markets, which is a real asset: you'll actually engage with your money. The risk is chasing whatever is hot right after it has already gone up.",
     blindSpot: "Buying after big run-ups and selling after drops is how most people end up earning less than the funds they own.",
@@ -105,7 +105,7 @@ const PERSONAS = {
   },
   worrier: {
     name: "The Cautious Guardian",
-    emoji: "🛡️",
+    icon: "shield",
     bias: "Watch out for: loss aversion",
     summary: "You protect what you have, and you're great at saving. But losses feel about twice as painful as equal gains feel good, which can keep too much of your money in cash.",
     blindSpot: "Over decades, inflation quietly shrinks cash. Being \"too safe\" is its own kind of risk.",
@@ -117,7 +117,7 @@ const PERSONAS = {
   },
   avoider: {
     name: "The Avoider",
-    emoji: "🙈",
+    icon: "eyeoff",
     bias: "Watch out for: the ostrich effect",
     summary: "Money stresses you out, so you'd rather not look. That's extremely common, and the fix isn't more willpower. It's a system that works without you.",
     blindSpot: "Not looking at debt doesn't stop interest from growing, and small leaks add up quietly.",

@@ -201,7 +201,7 @@ function renderPlan() {
   // Personality card
   $("#persona-card").innerHTML = `
     <div class="persona-top">
-      <span class="persona-emoji">${persona.emoji}</span>
+      <span class="persona-emoji">${icon(persona.icon)}</span>
       <div>
         <p class="eyebrow">Your money personality</p>
         <h3>${persona.name}</h3>
@@ -225,7 +225,7 @@ function renderPlan() {
     `<div class="alloc-row"><span class="dot" style="background:${ASSET_INFO[k].color}"></span>
       <span class="pct-v">${port.mix[k]}%</span>
       <span><strong>${ASSET_INFO[k].label}</strong><br><small>${ASSET_INFO[k].example}</small></span></div>`).join("") +
-    `<p class="tip">💡 Want it even simpler? A single <strong>target-date index fund</strong> for the year you'll retire holds a similar mix and adjusts it for you over time.</p>`;
+    `<p class="tip"><strong>Want it even simpler?</strong> A single target-date index fund for the year you'll retire holds a similar mix and adjusts it for you over time.</p>`;
 
   // Default the compounding slider to what they'd put in a Roth
   const rothStep = state.plan.steps.find(x => x.id === "roth");
@@ -273,15 +273,15 @@ function renderPlanNumbers() {
   // Priority list
   $("#priorities").innerHTML = p.steps.map(st => {
     let badge;
-    if (st.status === "done") badge = `<span class="badge done">✓ Already done</span>`;
+    if (st.status === "done") badge = `<span class="badge done">${icon("check")} Already done</span>`;
     else if (st.ongoing && st.id === "roth" && st.startsAfter > 0) badge = `<span class="badge">Starts ~${monthsFromNow(st.startsAfter)}</span>`;
     else if (st.ongoing && st.monthly >= 1) badge = `<span class="badge go">${fmt$(st.monthly)}/mo</span>`;
     else if (st.ongoing || st.status === "ongoing") badge = `<span class="badge">Ongoing</span>`;
-    else if (st.when === 0) badge = `<span class="badge done">✓ Done</span>`;
+    else if (st.when === 0) badge = `<span class="badge done">${icon("check")} Done</span>`;
     else if (st.when) badge = `<span class="badge go">Done by ${monthsFromNow(st.when)}</span>`;
     else badge = `<span class="badge">Later</span>`;
     return `<li class="prio ${st.status === "done" ? "is-done" : ""}">
-      <span class="prio-icon">${st.icon}</span>
+      <span class="prio-icon">${icon(st.icon)}</span>
       <div class="prio-body"><div class="prio-head"><h4>${st.title}</h4>${badge}</div><p>${st.why}</p></div></li>`;
   }).join("");
 
@@ -302,16 +302,16 @@ function renderNextMove(d, p) {
   else if (next && next.id === "ef") headline = `Emergency fund full by <span>${when(next) || "soon"}</span>`;
   else headline = `Your safety net is set. Next: <span>invest ${fmt$(p.steps.find(s => s.id === "roth").monthly || p.surplus)}/mo</span>`;
 
-  const bar = (icon, label, have, goal, text) => {
+  const bar = (_icon, label, have, goal, text) => {
     const pct = goal > 0 ? Math.min(100, Math.round(have / goal * 100)) : 100;
-    return `<div class="goal"><div class="goal-top"><span>${icon} ${label}</span><b>${text}</b></div>
+    return `<div class="goal"><div class="goal-top"><span>${label}</span><b>${text}</b></div>
       <div class="goal-bar"><i style="width:${pct}%"></i></div></div>`;
   };
   const starterHave = Math.min(d.cash, RULES.starterEmergency);
   const bars = [
-    bar("🛟", "Starter fund", starterHave, RULES.starterEmergency, `${fmt$(starterHave)} / ${fmt$(RULES.starterEmergency)}`),
-    p.snapshot.hiTotal > 0 ? bar("🔥", "High-interest debt", 0, p.snapshot.hiTotal, `${fmt$(p.snapshot.hiTotal)} left`) : "",
-    bar("🏦", "Emergency fund", Math.min(d.cash, p.efTarget), p.efTarget, `${fmt$(Math.min(d.cash, p.efTarget))} / ${fmt$(p.efTarget)}`),
+    bar("", "Starter fund", starterHave, RULES.starterEmergency, `${fmt$(starterHave)} / ${fmt$(RULES.starterEmergency)}`),
+    p.snapshot.hiTotal > 0 ? bar("", "High-interest debt", 0, p.snapshot.hiTotal, `${fmt$(p.snapshot.hiTotal)} left`) : "",
+    bar("", "Emergency fund", Math.min(d.cash, p.efTarget), p.efTarget, `${fmt$(Math.min(d.cash, p.efTarget))} / ${fmt$(p.efTarget)}`),
   ].join("");
 
   $("#next-move").innerHTML = `
@@ -346,7 +346,7 @@ function renderWhatIf() {
   const grown = growthPath(age, extra, port.expectedReturn).final;
   $("#wi-result").innerHTML =
     (rows.length ? `<ul class="wi-list">${rows.join("")}</ul>` : "") +
-    `<p class="wi-big">💡 ${fmt$(extra)} more a month is ${fmt$(extra * 12)} a year. Invested from age ${age} to 65 in your ${port.name} portfolio, that could grow to about <strong>${fmtK(grown)}</strong> (before inflation).</p>`;
+    `<p class="wi-big">${fmt$(extra)} more a month is ${fmt$(extra * 12)} a year. Invested from age ${age} to 65 in your ${port.name} portfolio, that could grow to about <strong>${fmtK(grown)}</strong> (before inflation).</p>`;
 }
 
 ["cut", "raise"].forEach(k => $("#wi-" + k).addEventListener("input", e => {
@@ -382,7 +382,7 @@ function renderOnePager() {
 
   const stepRows = p.steps.map((st, i) => {
     let when = "Ongoing";
-    if (st.status === "done" || st.when === 0) when = "✓ Done";
+    if (st.status === "done" || st.when === 0) when = "Done";
     else if (st.id === "roth" && st.startsAfter > 0) when = "From " + monthsFromNow(st.startsAfter);
     else if (st.ongoing && st.monthly >= 1) when = fmt$(st.monthly) + "/mo";
     else if (st.when) when = "By " + monthsFromNow(st.when);
@@ -393,7 +393,7 @@ function renderOnePager() {
   $("#onepager").innerHTML = `
     <header class="op-head">
       <div>
-        <p class="op-brand">FirstPlan</p>
+        <p class="op-brand">FirstStep</p>
         <h2>${d.name ? escapeHTML(d.name) + "'s" : "My"} first financial plan</h2>
       </div>
       <p class="op-date">${today}<br>Age ${d.age}</p>
@@ -418,7 +418,7 @@ function renderOnePager() {
     <div class="op-cols">
       <section>
         <h3>My money personality</h3>
-        <p><strong>${persona.emoji} ${persona.name}</strong> · ${persona.bias.replace("Watch out for: ", "watch for ")}</p>
+        <p><strong>${persona.name}</strong> · ${persona.bias.replace("Watch out for: ", "watch for ")}</p>
         <ul>${persona.habits.map(h => `<li>${h}</li>`).join("")}</ul>
       </section>
       <section>
@@ -431,9 +431,9 @@ function renderOnePager() {
 
     <section class="op-remember">
       <h3>Remember</h3>
-      <p>⏳ <strong>Start early.</strong> ${fmt$(monthly)}/mo from 22 grows to about ${fmtK(early.final)} by 65, versus ${fmtK(late.final)} starting at 32.</p>
-      <p>🧘 <strong>Stay invested.</strong> In 2008, panic-selling ${fmt$(10000)} in this mix at the bottom cost about ${fmt$(cost)} by 2013.</p>
-      <p>🔁 <strong>Check in</strong> every 3 months, and rerun this plan after any raise, new job or big life change.</p>
+      <p><strong>Start early.</strong> ${fmt$(monthly)}/mo from 22 grows to about ${fmtK(early.final)} by 65, versus ${fmtK(late.final)} starting at 32.</p>
+      <p><strong>Stay invested.</strong> In 2008, panic-selling ${fmt$(10000)} in this mix at the bottom cost about ${fmt$(cost)} by 2013.</p>
+      <p><strong>Check in</strong> every 3 months, and rerun this plan after any raise, new job or big life change.</p>
     </section>
 
     <p class="op-disclaimer">Educational tool, not financial advice. Based on simplified rules of thumb and approximate historical data. Projections are estimates, not guarantees.</p>`;
@@ -465,7 +465,7 @@ $("#demo-btn").addEventListener("click", () => {
 // localStorage is a small key-value store built into every browser. Data put
 // there stays on this device only (it is never sent to a server) and survives
 // a page refresh. We save after every step so a refresh doesn't wipe the plan.
-const SAVE_KEY = "firstplan:v1";
+const SAVE_KEY = "firstplan:v1"; // keeps the old name on purpose, so plans saved before the rename still load
 
 function saveProgress() {
   if (!state.data) return; // nothing worth saving yet
@@ -511,6 +511,7 @@ function restore(saved) {
 
 // Start on the welcome screen, offering to pick up where they left off
 updateFormHints();
+fillIcons();
 showReferralBanner();
 setupWaitlist();
 setupFeedback();

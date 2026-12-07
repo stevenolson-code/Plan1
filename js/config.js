@@ -1,7 +1,7 @@
 /* ==========================================================================
    config.js — where the waitlist and feedback forms send their data.
 
-   FirstPlan has no server of its own. Instead, the forms send data straight
+   FirstStep has no server of its own. Instead, the forms send data straight
    to a Supabase database over its web API (Supabase is a hosted Postgres
    database with a built-in API).
 
