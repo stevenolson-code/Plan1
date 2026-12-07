@@ -18,6 +18,8 @@ A 5-minute "first financial plan" for college students and young professionals. 
    - Starting at 22 vs 32: compounding chart with an adjustable monthly amount.
    - Crash replay: $10,000 in your portfolio through the 2008 Financial Crisis and 2020 COVID crash, compared with someone who panic-sold at the bottom.
 6. **One-page plan** formatted for printing / Save as PDF.
+7. **What-if sliders.** "Spend less" and "earn more" sliders on the plan page update every date live and show how many months sooner each goal lands.
+8. **Shareable personality card.** A 1080×1350 image drawn on a `<canvas>` (only the personality type, never the user's numbers), shared through the phone's share sheet or downloaded. Its link carries `?ref=share&p=<type>`, so friends see "A friend got The Thrill Seeker" and visits from shares can be counted.
 
 ## How it's built
 
@@ -31,7 +33,8 @@ Deliberately simple: no framework, no server, no database.
 | `js/quiz.js` | Quiz questions, the four personalities, and the scoring logic |
 | `js/plan.js` | The planning engine: the month-by-month waterfall simulation |
 | `js/markets.js` | The compounding math, the crash simulation, and the charts |
-| `js/app.js` | The conductor: moves between steps, reads the form, renders results |
+| `js/share.js` | The shareable personality card and the friend-referral banner |
+| `js/app.js` | The conductor: moves between steps, reads the form, renders results, saves progress |
 | `vendor/chart.umd.js` | [Chart.js](https://www.chartjs.org/), an open-source charting library |
 
 **Why plain HTML/CSS/JavaScript?** It's the foundation every web framework is built on, so every line is readable without extra tooling, and the site loads instantly.

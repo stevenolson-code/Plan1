@@ -155,6 +155,7 @@ function renderPlan() {
   const persona = PERSONAS[r.persona], port = PORTFOLIOS[r.level];
 
   $("#plan-title").textContent = d.name ? `${d.name}'s plan` : "Your plan";
+  $("#share-panel").hidden = true;
 
   // Personality card
   $("#persona-card").innerHTML = `
@@ -366,6 +367,7 @@ function renderOnePager() {
 }
 
 $("#print-btn").addEventListener("click", () => window.print());
+$("#share-btn").addEventListener("click", openSharePanel);
 
 // ---- Demo mode: fill in an example person in one click ------------------------
 $("#demo-btn").addEventListener("click", () => {
@@ -436,6 +438,7 @@ function restore(saved) {
 
 // Start on the welcome screen, offering to pick up where they left off
 updateFormHints();
+showReferralBanner();
 const saved = loadProgress();
 if (saved && saved.data) {
   restore(saved);

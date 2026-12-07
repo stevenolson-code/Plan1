@@ -242,6 +242,21 @@ main { max-width: 920px; margin: 0 auto; padding: 32px 24px 48px; }
 .pct-v { font-weight: 800; font-size: 20px; color: var(--navy); width: 52px; }
 .tip { margin-top: 12px; background: var(--amber-soft); padding: 12px 14px; border-radius: 10px; font-size: 14px; }
 
+/* ---- Share card ---------------------------------------------------------- */
+.share-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 22px; }
+.small { font-size: 13px; }
+.share-panel { display: grid; grid-template-columns: 260px 1fr; gap: 22px; align-items: center; }
+.share-panel img { width: 100%; border-radius: 14px; box-shadow: var(--shadow); }
+.share-actions { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.share-actions p { margin: 0 0 4px; }
+.share-link-row { display: flex; gap: 8px; width: 100%; }
+.share-link-row input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-size: 13px; color: var(--muted); }
+.ref-banner { background: var(--green-soft); color: var(--navy); font-weight: 600; padding: 12px 16px; border-radius: 12px; margin: 0 0 18px; }
+@media (max-width: 640px) {
+  .share-panel { grid-template-columns: 1fr; }
+  .share-panel img { max-width: 280px; margin: 0 auto; }
+}
+
 /* ---- What-if sliders --------------------------------------------------- */
 .whatif { margin-top: 18px; border: 2px dashed var(--line); }
 .whatif-on .whatif { border-color: var(--amber); }
