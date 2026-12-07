@@ -11,6 +11,7 @@ const state = {
   result: null,     // quiz score
   plan: null,       // output of buildPlan()
   crash: "gfc",
+  whatIf: { cut: 0, raise: 0 }, // what-if sliders on the plan page ($/month)
 };
 
 const $ = sel => document.querySelector(sel);
@@ -35,6 +36,7 @@ function goTo(n) {
   if (n === 3) renderPlan();
   if (n === 4) { renderCompounding(state); renderCrash(state, state.crash); }
   if (n === 5) renderOnePager();
+  saveProgress();
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -93,6 +95,7 @@ form.addEventListener("submit", e => {
   if (!d.spending) return showErr("Please enter roughly what you spend each month.", "spending");
   err.textContent = "";
   state.data = d;
+  state.whatIf = { cut: 0, raise: 0 };
   state.qIndex = 0;
   goTo(2);
 
@@ -139,10 +142,17 @@ $("#quiz-back").addEventListener("click", () => {
 // ---- Step 3: the plan ---------------------------------------------------------
 const LEVEL_WORDS = ["low", "moderate", "high", "very high"];
 
+// ---- What-if: the user's numbers with the slider changes applied -------------
+// We never change state.data itself, so moving the sliders back to $0 always
+// returns to exactly what the user typed in.
+function withWhatIf(d) {
+  const w = state.whatIf;
+  return { ...d, spending: Math.max(0, d.spending - w.cut), takeHome: d.takeHome + w.raise };
+}
+
 function renderPlan() {
   const d = state.data, r = state.result;
-  state.plan = buildPlan(d);
-  const p = state.plan, persona = PERSONAS[r.persona], port = PORTFOLIOS[r.level];
+  const persona = PERSONAS[r.persona], port = PORTFOLIOS[r.level];
 
   $("#plan-title").textContent = d.name ? `${d.name}'s plan` : "Your plan";
 
@@ -160,6 +170,33 @@ function renderPlan() {
     <p class="muted"><strong>Blind spot:</strong> ${persona.blindSpot}</p>
     <div class="habits"><p class="eyebrow">3 habits built for you</p>
       <ul>${persona.habits.map(h => `<li>${h}</li>`).join("")}</ul></div>`;
+
+  renderPlanNumbers();
+
+  // Risk meter + allocation
+  $("#risk-meter").innerHTML = `
+    <div class="meter">${PORTFOLIOS.map((x, i) => `<div class="seg-m ${i === r.level ? "on" : ""} ${i < r.level ? "fill" : ""}">${x.name}</div>`).join("")}</div>
+    <p><strong>Your profile: ${port.name}.</strong> ${port.blurb}</p>
+    <p class="muted">Advisors weigh two things. Your <strong>willingness</strong> to take risk (from the quiz) is <strong>${LEVEL_WORDS[r.tolerance]}</strong>. Your <strong>ability</strong> to take risk (how long until you need the money) is <strong>${LEVEL_WORDS[r.capacity]}</strong>. Your profile blends the two, but never goes beyond what your timeline can handle.</p>`;
+  renderAllocation(port);
+  $("#alloc-list").innerHTML = Object.keys(port.mix).filter(k => port.mix[k] > 0).map(k =>
+    `<div class="alloc-row"><span class="dot" style="background:${ASSET_INFO[k].color}"></span>
+      <span class="pct-v">${port.mix[k]}%</span>
+      <span><strong>${ASSET_INFO[k].label}</strong><br><small>${ASSET_INFO[k].example}</small></span></div>`).join("") +
+    `<p class="tip">💡 Want it even simpler? A single <strong>target-date index fund</strong> for the year you'll retire holds a similar mix and adjusts it for you over time.</p>`;
+
+  // Default the compounding slider to what they'd put in a Roth
+  const rothStep = state.plan.steps.find(x => x.id === "roth");
+  const guess = Math.min(1500, Math.max(50, Math.round((rothStep.monthly || 200) / 25) * 25));
+  $("#cmp-amount").value = guess;
+}
+
+// Everything on the plan page that depends on the dollar amounts. The what-if
+// sliders call only this, so the rest of the page doesn't flicker.
+function renderPlanNumbers() {
+  const d = withWhatIf(state.data);
+  state.plan = buildPlan(d);
+  const p = state.plan;
 
   // Snapshot tiles
   const s = p.snapshot;
@@ -180,7 +217,7 @@ function renderPlan() {
   // This month's money
   const fm = p.firstMonth;
   const parts = [
-    ["Starter emergency fund", fm.starter], ["401(k), to get the match", fm.match],
+    ["Starter emergency fund", fm.starter], ["401(k) for the match (take-home cost)", fm.match],
     ["High-interest debt", fm.hi], ["Emergency fund", fm.ef], ["Roth IRA", fm.roth],
     ["Extra on student loans", fm.sl], ["Investing & goals", fm.invest],
   ].filter(x => x[1] >= 1);
@@ -206,35 +243,61 @@ function renderPlan() {
       <div class="prio-body"><div class="prio-head"><h4>${st.title}</h4>${badge}</div><p>${st.why}</p></div></li>`;
   }).join("");
 
-  // Risk meter + allocation
-  $("#risk-meter").innerHTML = `
-    <div class="meter">${PORTFOLIOS.map((x, i) => `<div class="seg-m ${i === r.level ? "on" : ""} ${i < r.level ? "fill" : ""}">${x.name}</div>`).join("")}</div>
-    <p><strong>Your profile: ${port.name}.</strong> ${port.blurb}</p>
-    <p class="muted">Advisors weigh two things. Your <strong>willingness</strong> to take risk (from the quiz) is <strong>${LEVEL_WORDS[r.tolerance]}</strong>. Your <strong>ability</strong> to take risk (how long until you need the money) is <strong>${LEVEL_WORDS[r.capacity]}</strong>. Your profile blends the two, but never goes beyond what your timeline can handle.</p>`;
-  renderAllocation(port);
-  $("#alloc-list").innerHTML = Object.keys(port.mix).filter(k => port.mix[k] > 0).map(k =>
-    `<div class="alloc-row"><span class="dot" style="background:${ASSET_INFO[k].color}"></span>
-      <span class="pct-v">${port.mix[k]}%</span>
-      <span><strong>${ASSET_INFO[k].label}</strong><br><small>${ASSET_INFO[k].example}</small></span></div>`).join("") +
-    `<p class="tip">💡 Want it even simpler? A single <strong>target-date index fund</strong> for the year you'll retire holds a similar mix and adjusts it for you over time.</p>`;
-
-  // Default the compounding slider to what they'd put in a Roth
-  const rothStep = p.steps.find(x => x.id === "roth");
-  const guess = Math.min(1500, Math.max(50, Math.round((rothStep.monthly || 200) / 25) * 25));
-  $("#cmp-amount").value = guess;
+  renderWhatIf();
 }
 
+function renderWhatIf() {
+  const w = state.whatIf, extra = w.cut + w.raise;
+  $("#wi-cut").value = w.cut; $("#wi-cut-out").textContent = fmt$(w.cut);
+  $("#wi-raise").value = w.raise; $("#wi-raise-out").textContent = fmt$(w.raise);
+  $("#wi-reset").hidden = extra === 0;
+  $("#plan-page").classList.toggle("whatif-on", extra > 0);
+  if (extra === 0) {
+    $("#wi-result").innerHTML = `<p class="muted">Try it: even $50 a month can pull your dates in.</p>`;
+    return;
+  }
+  // Compare finish dates against the plan with no changes
+  const before = buildPlan(state.data).done, after = state.plan.done;
+  const names = { starter: "Starter emergency fund", hi: "High-interest debt paid off", ef: "Full emergency fund", sl: "Student loans paid off" };
+  // Only steps with a finish date we're actively speeding up (cheap student loans just get minimums)
+  const active = k => state.plan.steps.some(st => st.id === k && st.status === "todo");
+  const rows = Object.keys(names).filter(k => active(k) && (after[k] > 0 || before[k] > 0)).map(k => {
+    const b = before[k], a = after[k];
+    const saved = b && a ? b - a : null;
+    const change = b === null && a ? `Now reachable` : saved > 0 ? `${saved} month${saved === 1 ? "" : "s"} sooner` : "Same date";
+    return `<li><span>${names[k]}</span><span class="wi-when">${b ? monthsFromNow(b) : "Not yet"} → <strong>${a ? monthsFromNow(a) : "Not yet"}</strong></span><span class="wi-change ${saved > 0 || (b === null && a) ? "good" : ""}">${change}</span></li>`;
+  });
+  const port = PORTFOLIOS[state.result.level];
+  const age = Math.min(64, Math.max(18, state.data.age));
+  const grown = growthPath(age, extra, port.expectedReturn).final;
+  $("#wi-result").innerHTML =
+    (rows.length ? `<ul class="wi-list">${rows.join("")}</ul>` : "") +
+    `<p class="wi-big">💡 ${fmt$(extra)} more a month is ${fmt$(extra * 12)} a year. Invested from age ${age} to 65 in your ${port.name} portfolio, that could grow to about <strong>${fmtK(grown)}</strong> (before inflation).</p>`;
+}
+
+["cut", "raise"].forEach(k => $("#wi-" + k).addEventListener("input", e => {
+  state.whatIf[k] = +e.target.value;
+  renderPlanNumbers();
+  saveProgress();
+}));
+$("#wi-reset").addEventListener("click", () => {
+  state.whatIf = { cut: 0, raise: 0 };
+  renderPlanNumbers();
+  saveProgress();
+});
+
 // ---- Step 4: market controls ---------------------------------------------------
-$("#cmp-amount").addEventListener("input", () => renderCompounding(state));
+$("#cmp-amount").addEventListener("input", () => { renderCompounding(state); saveProgress(); });
 $$(".seg-btn").forEach(b => b.addEventListener("click", () => {
   state.crash = b.dataset.crash;
   $$(".seg-btn").forEach(x => x.classList.toggle("active", x === b));
   renderCrash(state, state.crash);
+  saveProgress();
 }));
 
 // ---- Step 5: one-page plan -----------------------------------------------------
 function renderOnePager() {
-  const d = state.data, r = state.result, p = state.plan || buildPlan(d);
+  const d = state.data, r = state.result, p = state.plan || buildPlan(withWhatIf(d));
   const persona = PERSONAS[r.persona], port = PORTFOLIOS[r.level];
   const today = new Date().toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 
@@ -257,10 +320,14 @@ function renderOnePager() {
     <header class="op-head">
       <div>
         <p class="op-brand">FirstPlan</p>
-        <h2>${d.name ? d.name + "'s" : "My"} first financial plan</h2>
+        <h2>${d.name ? escapeHTML(d.name) + "'s" : "My"} first financial plan</h2>
       </div>
       <p class="op-date">${today}<br>Age ${d.age}</p>
     </header>
+    ${state.whatIf.cut || state.whatIf.raise ? `<p class="op-whatif">This plan includes my what-if: ${[
+      state.whatIf.cut ? `spending ${fmt$(state.whatIf.cut)} less` : "",
+      state.whatIf.raise ? `earning ${fmt$(state.whatIf.raise)} more` : "",
+    ].filter(Boolean).join(" and ")} each month.</p>` : ""}
 
     <div class="op-stats">
       <div><span>Left over / month</span><strong>${fmt$(p.snapshot.surplus)}</strong></div>
@@ -312,12 +379,80 @@ $("#demo-btn").addEventListener("click", () => {
   $$('input[name="goals"]').forEach(c => { c.checked = ["emergency", "debt", "home", "invest"].includes(c.value); });
   updateFormHints();
   state.data = readForm();
+  state.whatIf = { cut: 0, raise: 0 };
   state.answers = [2, 0, 3, 1, 2, 3, 3];
   state.qIndex = 0;
   state.result = scoreQuiz(state.answers, state.data.age);
   goTo(3);
 });
 
-// Start on the welcome screen
+// ---- Saving progress on this device (localStorage) -----------------------------
+// localStorage is a small key-value store built into every browser. Data put
+// there stays on this device only (it is never sent to a server) and survives
+// a page refresh. We save after every step so a refresh doesn't wipe the plan.
+const SAVE_KEY = "firstplan:v1";
+
+function saveProgress() {
+  if (!state.data) return; // nothing worth saving yet
+  try {
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      step: state.step, data: state.data, answers: state.answers,
+      qIndex: state.qIndex, result: state.result, crash: state.crash, whatIf: state.whatIf,
+      cmpAmount: $("#cmp-amount").value, savedAt: Date.now(),
+    }));
+  } catch (e) { /* private browsing or storage full: the app still works, it just won't remember */ }
+}
+
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(SAVE_KEY)); }
+  catch (e) { return null; }
+}
+
+function clearProgress() {
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+}
+
+// Put saved answers back into the form fields so step 1 looks filled in
+function fillForm(d) {
+  for (const k in d) {
+    const el = form.elements[k];
+    if (!el || k === "goals") continue;
+    el.value = d[k];
+  }
+  $$('input[name="goals"]').forEach(c => { c.checked = (d.goals || []).includes(c.value); });
+}
+
+function restore(saved) {
+  state.data = saved.data;
+  state.answers = saved.answers || [];
+  state.qIndex = Math.min(saved.qIndex || 0, QUESTIONS.length - 1);
+  state.result = saved.result || null;
+  state.crash = saved.crash || "gfc";
+  state.whatIf = saved.whatIf || { cut: 0, raise: 0 };
+  $$(".seg-btn").forEach(x => x.classList.toggle("active", x.dataset.crash === state.crash));
+  fillForm(state.data);
+  updateFormHints();
+}
+
+// Start on the welcome screen, offering to pick up where they left off
 updateFormHints();
+const saved = loadProgress();
+if (saved && saved.data) {
+  restore(saved);
+  $("#resume-box").hidden = false;
+  $("#resume-title").textContent = saved.data.name ? `Welcome back, ${saved.data.name}!` : "Welcome back!";
+  $("#resume-btn").addEventListener("click", () => {
+    if (state.result) renderPlan();              // sets up the plan + suggested slider amount
+    if (saved.cmpAmount) $("#cmp-amount").value = saved.cmpAmount; // then put their own amount back
+    goTo(Math.max(1, saved.step || 1));
+  });
+  $("#clear-btn").addEventListener("click", () => {
+    clearProgress();
+    Object.assign(state, { data: null, answers: [], qIndex: 0, result: null, plan: null, crash: "gfc", whatIf: { cut: 0, raise: 0 } });
+    form.reset();
+    updateFormHints();
+    $("#resume-box").hidden = true;
+  });
+}
 goTo(0);
+

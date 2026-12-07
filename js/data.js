@@ -53,6 +53,7 @@ const RULES = {
   studentExtra: 6,          // student loans at or above this rate get extra payments
   efMonthsSteady: 3,        // full emergency fund, steady income
   efMonthsVariable: 6,      // full emergency fund, variable income or student
+  taxRate401k: 0.15,        // rough tax saved per $1 put in a 401(k): 12% federal bracket + ~3% state
 };
 
 // ---- Historical market data (approximate) ------------------------------------

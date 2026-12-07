@@ -44,11 +44,23 @@ Deliberately simple: no framework, no server, no database.
 
 - **Compound growth with monthly contributions:** each month, `balance = balance × (1 + r/12) + contribution`.
 - **Loan payment:** `P × r / (1 − (1 + r)^−n)`, the standard amortization formula.
+- **401(k) take-home cost:** contributions come out before income tax, so take-home drops by about `contribution × (1 − 15%)` (12% federal bracket plus a rough state rate).
+- **Roth IRA pacing:** the yearly limit resets every January 1, and whatever is left of it is spread over the months left in the year.
 - **Portfolio return in a month:** `stocks% × stock return + bonds% × bond return + cash% × cash return` (rebalanced monthly).
 
 ## Running it locally
 
 Open `index.html` in a browser, or run `python3 -m http.server` in this folder and visit `http://localhost:8000`.
+
+## Tests
+
+The plan and quiz math have automated tests in `tests/`, using Node's built-in test runner (nothing to install). With [Node.js](https://nodejs.org/) installed, run `npm test`.
+
+**Why test this?** The planning engine gives people dates and dollar amounts. Tests check things like "the whole surplus is accounted for every month" and "the Roth IRA never goes over the yearly limit", so a later change can't quietly break the math.
+
+## Saving progress
+
+Answers are saved in the browser's `localStorage` on the user's own device, so a refresh doesn't lose the plan. Nothing is sent to a server. "Clear my saved data" on the welcome screen deletes it.
 
 ## Data notes
 

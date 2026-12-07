@@ -38,6 +38,13 @@
         <p class="eyebrow">For college students &amp; young professionals</p>
         <h1>Your first financial plan,<br><span class="hl">in about 5 minutes.</span></h1>
         <p class="lead">Financial advisors rarely have time for clients just starting out. FirstPlan walks you through the same process they use: getting to know you, understanding how you think about money, and turning that into clear next steps.</p>
+        <div class="resume-box" id="resume-box" hidden>
+          <p><strong id="resume-title">Welcome back!</strong> Your plan is saved on this device.</p>
+          <div class="resume-actions">
+            <button class="btn primary" id="resume-btn">Continue my plan</button>
+            <button class="btn ghost" id="clear-btn">Clear my saved data</button>
+          </div>
+        </div>
         <div class="hero-actions">
           <button class="btn primary big" data-goto="1">Start my plan</button>
           <button class="btn ghost big" id="demo-btn">See an example (Maya, 23)</button>
@@ -49,7 +56,7 @@
           <li><strong>Markets.</strong> Why starting early and staying invested matter.</li>
           <li><strong>One-page plan</strong> you can save as a PDF.</li>
         </ol>
-        <p class="privacy">🔒 Everything runs in your browser. Nothing you type is sent or saved anywhere.</p>
+        <p class="privacy">🔒 Everything runs in your browser. Nothing you type is sent anywhere. Your answers are saved only on this device, so you can come back later.</p>
       </div>
     </section>
 
@@ -199,6 +206,7 @@
 
     <!-- ============ STEP 3: PLAN ============ -->
     <section class="step" id="step-3">
+      <div id="plan-page">
       <div class="step-head">
         <p class="eyebrow">Step 3 of 5 · Your plan</p>
         <h2 id="plan-title">Your plan</h2>
@@ -214,6 +222,25 @@
       <div class="card this-month" id="this-month"></div>
       <ol class="priorities" id="priorities"></ol>
 
+      <div class="card whatif" id="whatif">
+        <div class="whatif-head">
+          <h3>What if…?</h3>
+          <button type="button" class="btn ghost small" id="wi-reset" hidden>Back to my real numbers</button>
+        </div>
+        <p class="sub">Small changes add up. Move a slider and your snapshot, priorities and dates above update live.</p>
+        <div class="controls whatif-controls">
+          <label>Spend less each month
+            <input type="range" id="wi-cut" min="0" max="500" step="25" value="0">
+            <output id="wi-cut-out">$0</output>
+          </label>
+          <label>Earn more each month <small>(raise, side gig)</small>
+            <input type="range" id="wi-raise" min="0" max="1000" step="50" value="0">
+            <output id="wi-raise-out">$0</output>
+          </label>
+        </div>
+        <div id="wi-result"></div>
+      </div>
+
       <h3 class="section-title">Your starter portfolio</h3>
       <div class="card portfolio">
         <div class="risk-meter" id="risk-meter"></div>
@@ -226,6 +253,7 @@
       <div class="nav-row">
         <button type="button" class="btn ghost" data-goto="2">Retake quiz</button>
         <button type="button" class="btn primary" data-goto="4">Next: see it in the markets</button>
+      </div>
       </div>
     </section>
 

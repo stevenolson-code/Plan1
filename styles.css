@@ -105,6 +105,9 @@ main { max-width: 920px; margin: 0 auto; padding: 32px 24px 48px; }
 .hero h1 { font-size: clamp(34px, 6vw, 54px); font-weight: 800; color: var(--navy); letter-spacing: -.025em; }
 .hl { color: var(--green); }
 .lead { font-size: 18px; color: var(--muted); max-width: 620px; }
+.resume-box { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 24px 0 0; }
+.resume-box p { margin: 0 0 12px; }
+.resume-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin: 24px 0 32px; }
 .how { list-style: none; padding: 0; margin: 0 0 24px; counter-reset: how; display: grid; gap: 10px; }
 .how li {
@@ -238,6 +241,25 @@ main { max-width: 920px; margin: 0 auto; padding: 32px 24px 48px; }
 .dot { width: 12px; height: 12px; border-radius: 4px; flex: none; display: inline-block; }
 .pct-v { font-weight: 800; font-size: 20px; color: var(--navy); width: 52px; }
 .tip { margin-top: 12px; background: var(--amber-soft); padding: 12px 14px; border-radius: 10px; font-size: 14px; }
+
+/* ---- What-if sliders --------------------------------------------------- */
+.whatif { margin-top: 18px; border: 2px dashed var(--line); }
+.whatif-on .whatif { border-color: var(--amber); }
+.whatif h3 { color: var(--navy); font-size: 20px; margin: 0; }
+.whatif-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.whatif-controls { display: grid; gap: 12px; margin: 8px 0 14px; }
+.btn.small { padding: 8px 12px; font-size: 13px; }
+.wi-list { list-style: none; padding: 0; margin: 0 0 12px; }
+.wi-list li { display: grid; grid-template-columns: 1.3fr 1.4fr 1fr; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; align-items: center; }
+.wi-change { font-weight: 700; color: var(--muted); text-align: right; }
+.wi-change.good { color: var(--green); }
+.wi-big { background: var(--green-soft); border-radius: 12px; padding: 12px 14px; margin: 0; }
+.whatif-on .stats .stat, .whatif-on #this-month { outline: 2px solid var(--amber-soft); }
+.op-whatif { font-size: 13px; background: var(--amber-soft); padding: 6px 10px; border-radius: 8px; }
+@media (max-width: 640px) {
+  .wi-list li { grid-template-columns: 1fr; gap: 2px; }
+  .wi-change { text-align: left; }
+}
 
 /* ---- Markets ---------------------------------------------------------- */
 .chart-card h3 { color: var(--navy); font-size: 20px; }
