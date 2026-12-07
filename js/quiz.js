@@ -153,8 +153,12 @@ function scoreQuiz(answers, age) {
   // This mirrors how advisors resolve a mismatch between the two.
   const level = Math.min(capacity, Math.ceil((tolerance + capacity) / 2));
 
-  // Personality = the tendency with the most points (ties go to the first)
-  const persona = Object.keys(tags).sort((a, b) => tags[b] - tags[a])[0];
+  // Personality = the tendency with the most points.
+  // Ties: pick the habit that most needs coaching, so we never hide a real
+  // blind spot behind "you're doing great". Steady Builder only wins outright.
+  const TIE_ORDER = ["avoider", "fomo", "worrier", "steady"];
+  const top = Math.max(...Object.values(tags));
+  const persona = TIE_ORDER.find(k => tags[k] === top);
 
   return { tolerance, capacity, level, persona, tags };
 }

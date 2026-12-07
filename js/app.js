@@ -181,7 +181,7 @@ function renderPlan() {
   // This month's money
   const fm = p.firstMonth;
   const parts = [
-    ["Starter emergency fund", fm.starter], ["401(k), to get the match", fm.match],
+    ["Starter emergency fund", fm.starter], ["401(k) for the match (take-home cost)", fm.match],
     ["High-interest debt", fm.hi], ["Emergency fund", fm.ef], ["Roth IRA", fm.roth],
     ["Extra on student loans", fm.sl], ["Investing & goals", fm.invest],
   ].filter(x => x[1] >= 1);

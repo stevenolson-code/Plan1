@@ -7,7 +7,8 @@
    gets done.
    ========================================================================== */
 
-function buildPlan(d) {
+// startMonth: 0 = January ... 11 = December. Defaults to the current month; tests pass a fixed one.
+function buildPlan(d, startMonth = new Date().getMonth()) {
   const surplus = Math.max(0, d.takeHome - d.spending);
   const efMonths = (d.stability === "variable" || d.status === "student")
     ? RULES.efMonthsVariable : RULES.efMonthsSteady;
@@ -21,7 +22,11 @@ function buildPlan(d) {
   const hiTotal = hiDebts.reduce((s, x) => s + x.bal, 0);
 
   const hasMatch = d.match === "yes" && d.salary > 0 && d.matchPct > 0;
+  // What you contribute to earn the full match (assumes a dollar-for-dollar match)
   const matchMonthly = hasMatch ? Math.round(d.salary * d.matchPct / 100 / 12) : 0;
+  // 401(k) money comes out of your paycheck BEFORE income tax, so your
+  // take-home only drops by the contribution minus the tax you no longer pay.
+  const matchCost = Math.round(matchMonthly * (1 - RULES.taxRate401k));
   const slExtra = d.slBal > 0 && d.slRate >= RULES.studentExtra;
 
   // ---- Month-by-month simulation ---------------------------------------
@@ -43,7 +48,10 @@ function buildPlan(d) {
   for (let m = 1; m <= MAX && surplus > 0; m++) {
     let money = surplus;
     const log = { starter: 0, match: 0, hi: 0, ef: 0, roth: 0, sl: 0, invest: 0 };
-    if ((m - 1) % 12 === 0) rothYear = 0;
+    // Which calendar month is this? (0 = January.) The Roth IRA limit is per
+    // calendar year, so the running total resets every January.
+    const calMonth = (startMonth + m - 1) % 12;
+    if (calMonth === 0) rothYear = 0;
 
     // interest accrues on debts
     hi.forEach(x => { x.bal *= 1 + x.rate / 100 / 12; });
@@ -56,7 +64,7 @@ function buildPlan(d) {
     }
     // 2. capture the full employer match
     if (hasMatch) {
-      const put = Math.min(money, matchMonthly);
+      const put = Math.min(money, matchCost);
       money -= put; log.match = put;
     }
     // 3. high-interest debt, highest rate first (the "avalanche" method)
@@ -72,7 +80,9 @@ function buildPlan(d) {
     }
     // 5. Roth IRA up to the yearly limit
     if (rothYear < RULES.rothLimit) {
-      const put = Math.min(money, RULES.rothLimit / 12, RULES.rothLimit - rothYear);
+      // Spread what's left of this year's limit evenly over the months left in the year
+      const monthsLeft = 12 - calMonth;
+      const put = Math.min(money, (RULES.rothLimit - rothYear) / monthsLeft);
       rothYear += put; money -= put; log.roth = put;
     }
     // 6. extra payments on higher-rate student loans
@@ -109,9 +119,9 @@ function buildPlan(d) {
   if (d.match === "yes" || d.match === "unsure") {
     steps.push({
       id: "match", icon: "🎁",
-      title: hasMatch ? `Get your full 401(k) match: ${fmt$(matchMonthly)}/mo` : "Find out if your employer matches 401(k) savings",
+      title: hasMatch ? `Get your full 401(k) match: contribute ${fmt$(matchMonthly)}/mo` : "Find out if your employer matches 401(k) savings",
       why: hasMatch
-        ? `Your employer adds another ${fmt$(matchMonthly)} each month. That's an instant 100% return, better than any investment.`
+        ? `Your employer adds another ${fmt$(matchMonthly)} each month. That's an instant 100% return, better than any investment. Because it comes out before taxes, it only lowers your take-home by about ${fmt$(matchCost)}.`
         : "Ask HR or check your benefits portal. A match is free money, so it comes before almost everything else.",
       ongoing: true, monthly: firstMonth.match,
       status: hasMatch ? "ongoing" : "todo",
@@ -176,7 +186,7 @@ function buildPlan(d) {
     totalDebt, hiTotal,
   };
 
-  return { steps, snapshot, firstMonth, efTarget, efMonths, surplus };
+  return { steps, snapshot, firstMonth, efTarget, efMonths, surplus, matchMonthly, matchCost, done };
 }
 
 // Standard loan payment formula: P * r / (1 - (1+r)^-n)
