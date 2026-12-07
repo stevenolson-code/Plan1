@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>FirstPlan · Your first financial plan</title>
-  <meta name="description" content="A 5-minute first financial plan for college students and young professionals: money personality, priorities, starter portfolio and market history.">
+  <meta name="description" content="Know exactly what to do with your next paycheck. A free 5-minute financial plan for college students and new grads: your priorities with real dates, your money personality, and a one-page plan.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,30 +34,71 @@
 
     <!-- ============ STEP 0: WELCOME ============ -->
     <section class="step active" id="step-0">
-      <div class="hero">
-        <p class="ref-banner" id="ref-banner" hidden></p>
-        <p class="eyebrow">For college students &amp; young professionals</p>
-        <h1>Your first financial plan,<br><span class="hl">in about 5 minutes.</span></h1>
-        <p class="lead">Financial advisors rarely have time for clients just starting out. FirstPlan walks you through the same process they use: getting to know you, understanding how you think about money, and turning that into clear next steps.</p>
-        <div class="resume-box" id="resume-box" hidden>
-          <p><strong id="resume-title">Welcome back!</strong> Your plan is saved on this device.</p>
-          <div class="resume-actions">
-            <button class="btn primary" id="resume-btn">Continue my plan</button>
-            <button class="btn ghost" id="clear-btn">Clear my saved data</button>
+      <div class="landing">
+        <div class="hero hero-grid">
+          <div>
+            <p class="ref-banner" id="ref-banner" hidden></p>
+            <p class="eyebrow">Free · 5 minutes · For students &amp; new grads</p>
+            <h1>Know exactly what to do <span class="hl">with your next paycheck.</span></h1>
+            <p class="lead">FirstPlan asks what a financial advisor would ask, learns how you think about money, and hands you a step-by-step plan with real dates. No account, no sales pitch.</p>
+            <div class="resume-box" id="resume-box" hidden>
+              <p><strong id="resume-title">Welcome back!</strong> Your plan is saved on this device.</p>
+              <div class="resume-actions">
+                <button class="btn primary" id="resume-btn">Continue my plan</button>
+                <button class="btn ghost" id="clear-btn">Clear my saved data</button>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button class="btn primary big" data-goto="1">Build my plan →</button>
+              <button class="btn ghost big" id="demo-btn">See Maya's plan</button>
+            </div>
+            <p class="privacy">🔒 Your numbers never leave your device.</p>
+          </div>
+
+          <!-- A static preview of what a finished plan looks like -->
+          <div class="preview" aria-hidden="true">
+            <div class="pv-card pv-main">
+              <p class="pv-eyebrow">Maya's next move</p>
+              <p class="pv-big">Credit card paid off by <span>May 2027</span></p>
+              <div class="pv-goal"><span>🛟 Starter fund</span><b>$1,000 / $1,000</b><i style="--p:100%"></i></div>
+              <div class="pv-goal"><span>🔥 Credit card</span><b>$2,400 left</b><i style="--p:35%"></i></div>
+              <div class="pv-goal"><span>🏦 Emergency fund</span><b>$1,200 / $8,000</b><i style="--p:15%"></i></div>
+            </div>
+            <div class="pv-card pv-persona">
+              <span>🚀</span>
+              <div><p class="pv-eyebrow">Money personality</p><strong>The Thrill Seeker</strong></div>
+            </div>
+            <div class="pv-card pv-flow">
+              <p class="pv-eyebrow">This month's $750</p>
+              <div class="pv-bars"><i style="flex:2;background:#34c38f"></i><i style="flex:5;background:#f2a541"></i><i style="flex:1;background:#3a7ca5"></i></div>
+            </div>
           </div>
         </div>
-        <div class="hero-actions">
-          <button class="btn primary big" data-goto="1">Start my plan</button>
-          <button class="btn ghost big" id="demo-btn">See an example (Maya, 23)</button>
+
+        <h2 class="land-title">What you walk away with</h2>
+        <div class="features">
+          <div class="feature"><span class="f-icon">🗺️</span><h3>A priority order</h3><p>Emergency fund, 401(k) match, debt, Roth IRA. What comes first for you, and the month you'll finish each step.</p></div>
+          <div class="feature"><span class="f-icon">🧠</span><h3>Your money personality</h3><p>A 7-question quiz based on behavioral finance shows your blind spot and three habits that fix it.</p></div>
+          <div class="feature"><span class="f-icon">🎚️</span><h3>What-if sliders</h3><p>See how spending $100 less or a raise moves every date. Small changes, visible results.</p></div>
+          <div class="feature"><span class="f-icon">📄</span><h3>A one-page plan</h3><p>Save it as a PDF and stick it on your wall. Rerun it after your next raise.</p></div>
         </div>
-        <ol class="how">
-          <li><strong>Discovery.</strong> Income, debt, savings and goals.</li>
-          <li><strong>Money personality.</strong> A short quiz on risk and behavior.</li>
-          <li><strong>Your plan.</strong> What to do first, second, third, with dates.</li>
-          <li><strong>Markets.</strong> Why starting early and staying invested matter.</li>
-          <li><strong>One-page plan</strong> you can save as a PDF.</li>
-        </ol>
-        <p class="privacy">🔒 Everything runs in your browser. Nothing you type is sent anywhere. Your answers are saved only on this device, so you can come back later.</p>
+
+        <h2 class="land-title">Which money personality are you?</h2>
+        <div class="personas-row">
+          <div class="p-tile"><span>🧱</span><strong>Steady Builder</strong><small>Has a system. Watch for overconfidence.</small></div>
+          <div class="p-tile"><span>🚀</span><strong>Thrill Seeker</strong><small>Loves markets. Watch for FOMO.</small></div>
+          <div class="p-tile"><span>🛡️</span><strong>Cautious Guardian</strong><small>Great saver. Watch for loss aversion.</small></div>
+          <div class="p-tile"><span>🙈</span><strong>Avoider</strong><small>Would rather not look. That's fixable.</small></div>
+        </div>
+        <div class="center"><button class="btn primary big" data-goto="1">Find out in 5 minutes →</button></div>
+
+        <h2 class="land-title">Questions</h2>
+        <div class="faq">
+          <details><summary>Is it really free?</summary><p>Yes. No account, no ads, nothing to buy. FirstPlan is a student project built to help people starting out.</p></details>
+          <details><summary>Where do my numbers go?</summary><p>Nowhere. All the math runs in your browser and your answers are saved only on your device. If you join the email list or leave feedback, we get your email or comment and your personality type. Never your income, debt or savings.</p></details>
+          <details><summary>Is this financial advice?</summary><p>No. It's an educational tool built on standard rules of thumb that financial planners use. For big decisions, talk to a licensed professional.</p></details>
+          <details><summary>I'm a student with almost no income. Is it still useful?</summary><p>Yes. Your plan starts with breathing room and a small safety net, and the personality quiz and market lessons work for everyone.</p></details>
+        </div>
       </div>
     </section>
 
@@ -70,6 +111,11 @@
       </div>
 
       <form id="discovery" class="card form" novalidate>
+        <div class="form-steps">
+          <span class="quiz-count">Part <b id="fp-n">1</b> of 4 · <span id="fp-name">About you</span></span>
+          <div class="quiz-progress"><div id="fp-bar"></div></div>
+        </div>
+        <div class="form-page" data-name="About you">
         <fieldset>
           <legend>About you</legend>
           <div class="grid2">
@@ -95,6 +141,8 @@
           </div>
         </fieldset>
 
+        </div>
+        <div class="form-page" data-name="Money in and out">
         <fieldset>
           <legend>Monthly cash flow</legend>
           <div class="grid2">
@@ -108,6 +156,8 @@
           <p class="inline-note" id="surplus-note"></p>
         </fieldset>
 
+        </div>
+        <div class="form-page" data-name="Savings and debt">
         <fieldset>
           <legend>What you have</legend>
           <div class="grid2">
@@ -146,6 +196,8 @@
           </div>
         </fieldset>
 
+        </div>
+        <div class="form-page" data-name="Benefits and goals">
         <fieldset>
           <legend>Work benefits</legend>
           <div class="grid2">
@@ -178,10 +230,11 @@
           </div>
         </fieldset>
 
+        </div>
         <p class="form-error" id="form-error" role="alert"></p>
         <div class="nav-row">
-          <button type="button" class="btn ghost" data-goto="0">Back</button>
-          <button type="submit" class="btn primary">Next: money personality</button>
+          <button type="button" class="btn ghost" id="fp-back">Back</button>
+          <button type="submit" class="btn primary" id="fp-next">Next</button>
         </div>
       </form>
     </section>
@@ -212,6 +265,8 @@
         <p class="eyebrow">Step 3 of 5 · Your plan</p>
         <h2 id="plan-title">Your plan</h2>
       </div>
+
+      <div class="card next-move" id="next-move"></div>
 
       <div class="card persona" id="persona-card"></div>
       <div class="share-row">
@@ -256,6 +311,18 @@
           </label>
         </div>
         <div id="wi-result"></div>
+      </div>
+
+      <div class="card waitlist" hidden>
+        <div>
+          <h3>📬 Want a nudge in 3 months?</h3>
+          <p class="muted">One email to check in on your plan, plus early access to new FirstPlan features. Nothing else, ever.</p>
+        </div>
+        <form class="wl-form" novalidate>
+          <input name="email" type="email" placeholder="you@school.edu" autocomplete="email" aria-label="Email address">
+          <button type="submit" class="btn primary">Join the list</button>
+        </form>
+        <p class="wl-msg" role="status"></p>
       </div>
 
       <h3 class="section-title">Your starter portfolio</h3>
@@ -325,6 +392,17 @@
         </div>
       </div>
       <article class="onepager" id="onepager"></article>
+      <div class="card waitlist" hidden>
+        <div>
+          <h3>📬 Want a nudge in 3 months?</h3>
+          <p class="muted">One email to check in on your plan, plus early access to new FirstPlan features. Nothing else, ever.</p>
+        </div>
+        <form class="wl-form" novalidate>
+          <input name="email" type="email" placeholder="you@school.edu" autocomplete="email" aria-label="Email address">
+          <button type="submit" class="btn primary">Join the list</button>
+        </form>
+        <p class="wl-msg" role="status"></p>
+      </div>
     </section>
 
   </main>
@@ -334,12 +412,32 @@
     <p>Built by Steven Olson · <a href="https://github.com/stevenolson-code/Plan1" target="_blank" rel="noopener">See the code</a></p>
   </footer>
 
+  <button type="button" class="fb-open" id="fb-open" hidden>💬 Feedback</button>
+  <div class="fb-panel card" id="fb-panel" hidden>
+    <form id="fb-form">
+      <div class="fb-head"><strong>How useful is FirstPlan?</strong><button type="button" class="fb-x" id="fb-close" aria-label="Close">×</button></div>
+      <div class="fb-stars" role="group" aria-label="Rating from 1 to 5">
+        <button type="button" class="fb-star" data-v="1" aria-label="1 of 5">★</button>
+        <button type="button" class="fb-star" data-v="2" aria-label="2 of 5">★</button>
+        <button type="button" class="fb-star" data-v="3" aria-label="3 of 5">★</button>
+        <button type="button" class="fb-star" data-v="4" aria-label="4 of 5">★</button>
+        <button type="button" class="fb-star" data-v="5" aria-label="5 of 5">★</button>
+      </div>
+      <textarea name="message" rows="3" maxlength="1000" placeholder="What was confusing, or what would you add? (optional)"></textarea>
+      <p class="fb-note">Please don't include personal details. We only see your comment, rating and personality type.</p>
+      <button type="submit" class="btn primary">Send feedback</button>
+      <p class="wl-msg" id="fb-msg" role="status"></p>
+    </form>
+  </div>
+
   <script src="vendor/chart.umd.js"></script>
+  <script src="js/config.js"></script>
   <script src="js/data.js"></script>
   <script src="js/quiz.js"></script>
   <script src="js/plan.js"></script>
   <script src="js/markets.js"></script>
   <script src="js/share.js"></script>
+  <script src="js/launch.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>
