@@ -18,6 +18,8 @@ A 5-minute "first financial plan" for college students and young professionals. 
    - Starting at 22 vs 32: compounding chart with an adjustable monthly amount.
    - Crash replay: $10,000 in your portfolio through the 2008 Financial Crisis and 2020 COVID crash, compared with someone who panic-sold at the bottom.
 6. **One-page plan** formatted for printing / Save as PDF.
+7. **What-if sliders.** "Spend less" and "earn more" sliders on the plan page update every date live and show how many months sooner each goal lands.
+8. **Shareable personality card.** A 1080×1350 image drawn on a `<canvas>` (only the personality type, never the user's numbers), shared through the phone's share sheet or downloaded. Its link carries `?ref=share&p=<type>`, so friends see "A friend got The Thrill Seeker" and visits from shares can be counted.
 
 ## How it's built
 
@@ -31,7 +33,10 @@ Deliberately simple: no framework, no server, no database.
 | `js/quiz.js` | Quiz questions, the four personalities, and the scoring logic |
 | `js/plan.js` | The planning engine: the month-by-month waterfall simulation |
 | `js/markets.js` | The compounding math, the crash simulation, and the charts |
-| `js/app.js` | The conductor: moves between steps, reads the form, renders results |
+| `js/config.js` | The Supabase address and public key for the waitlist and feedback |
+| `js/launch.js` | The waitlist, the feedback form, and remembering which link brought the visitor |
+| `js/share.js` | The shareable personality card and the friend-referral banner |
+| `js/app.js` | The conductor: moves between steps, reads the form, renders results, saves progress |
 | `vendor/chart.umd.js` | [Chart.js](https://www.chartjs.org/), an open-source charting library |
 
 **Why plain HTML/CSS/JavaScript?** It's the foundation every web framework is built on, so every line is readable without extra tooling, and the site loads instantly.
@@ -61,6 +66,15 @@ The plan and quiz math have automated tests in `tests/`, using Node's built-in t
 ## Saving progress
 
 Answers are saved in the browser's `localStorage` on the user's own device, so a refresh doesn't lose the plan. Nothing is sent to a server. "Clear my saved data" on the welcome screen deletes it.
+
+## Waitlist and feedback (Supabase)
+
+The waitlist ("Want a nudge in 3 months?") and the feedback button send data to a free [Supabase](https://supabase.com) database, straight from the browser with `fetch()`. There's no server of our own.
+
+- **What's sent:** an email (waitlist), or a 1–5 rating and comment (feedback), plus the personality type and how the visitor found the site (`?ref=instagram` etc.). Never income, debt, savings or names.
+- **Why the key in `js/config.js` is public:** it's Supabase's *publishable* key. Row Level Security rules let it only **insert** rows: it can't read, edit or delete anything, so no visitor can see who else signed up.
+- **Reading results:** in the Supabase dashboard, Table Editor → `waitlist` / `feedback`, or run `select * from launch_stats;` in the SQL editor.
+- **Tracking channels:** share links as `https://stevenolson-code.github.io/Plan1/?ref=instagram` (or `reddit`, `tiktok`, `club`...) and every sign-up records which link brought it.
 
 ## Data notes
 

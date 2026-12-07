@@ -32,6 +32,7 @@ function goTo(n) {
   });
   document.body.classList.toggle("on-welcome", n === 0);
 
+  if (n === 1) showFormPage(0);
   if (n === 2) renderQuestion();
   if (n === 3) renderPlan();
   if (n === 4) { renderCompounding(state); renderCrash(state, state.crash); }
@@ -86,13 +87,53 @@ function updateFormHints() {
 }
 form.addEventListener("input", updateFormHints);
 
+// The form is split into 4 short pages, one topic each. Long forms are where
+// people quit, so showing a little at a time (with a progress bar) keeps them going.
+const formPages = $$(".form-page");
+let formPage = 0;
+
+function showFormPage(i) {
+  formPage = i;
+  formPages.forEach((pg, k) => { pg.hidden = k !== i; });
+  $("#fp-n").textContent = i + 1;
+  $("#fp-name").textContent = formPages[i].dataset.name;
+  $("#fp-bar").style.width = ((i + 1) / formPages.length * 100) + "%";
+  $("#fp-next").textContent = i === formPages.length - 1 ? "Next: money personality" : "Next";
+  $("#form-error").textContent = "";
+}
+
+// Which page each required field lives on, so an error can jump back to it
+const pageOf = name => formPages.findIndex(pg => pg.querySelector(`[name="${name}"]`));
+
+function checkFields(d, upToPage) {
+  const checks = [
+    ["age", !d.age || d.age < 15 || d.age > 70, "Please enter your age (15 to 70)."],
+    ["takeHome", !d.takeHome, "Please enter your monthly take-home pay."],
+    ["spending", !d.spending, "Please enter roughly what you spend each month."],
+  ];
+  return checks.find(([name, bad]) => bad && pageOf(name) <= upToPage);
+}
+
+$("#fp-back").addEventListener("click", () => {
+  if (formPage > 0) showFormPage(formPage - 1);
+  else goTo(0);
+});
+
 form.addEventListener("submit", e => {
   e.preventDefault();
   const d = readForm();
   const err = $("#form-error");
-  if (!d.age || d.age < 15 || d.age > 70) return showErr("Please enter your age (15 to 70).", "age");
-  if (!d.takeHome) return showErr("Please enter your monthly take-home pay.", "takeHome");
-  if (!d.spending) return showErr("Please enter roughly what you spend each month.", "spending");
+  const problem = checkFields(d, formPage);
+  if (problem) {
+    const [field, , msg] = problem;
+    showFormPage(pageOf(field));
+    return showErr(msg, field);
+  }
+  if (formPage < formPages.length - 1) {   // not the last page yet: just move on
+    showFormPage(formPage + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    return;
+  }
   err.textContent = "";
   state.data = d;
   state.whatIf = { cut: 0, raise: 0 };
@@ -155,6 +196,7 @@ function renderPlan() {
   const persona = PERSONAS[r.persona], port = PORTFOLIOS[r.level];
 
   $("#plan-title").textContent = d.name ? `${d.name}'s plan` : "Your plan";
+  $("#share-panel").hidden = true;
 
   // Personality card
   $("#persona-card").innerHTML = `
@@ -243,7 +285,39 @@ function renderPlanNumbers() {
       <div class="prio-body"><div class="prio-head"><h4>${st.title}</h4>${badge}</div><p>${st.why}</p></div></li>`;
   }).join("");
 
+  renderNextMove(d, p);
   renderWhatIf();
+}
+
+// The headline at the top of the plan: the ONE thing to do next, plus progress
+// bars for the money goals (the pattern goal-tracking apps use: a target, how
+// far along you are, and a finish date).
+function renderNextMove(d, p) {
+  const next = p.steps.find(st => st.status === "todo");
+  const when = st => st.when > 0 ? monthsFromNow(st.when) : null;
+  let headline;
+  if (p.surplus <= 0) headline = `Your next move: <span>free up some room</span> in your budget`;
+  else if (next && next.id === "starter") headline = `Starter emergency fund done by <span>${when(next) || "soon"}</span>`;
+  else if (next && next.id === "hi") headline = `High-interest debt paid off by <span>${when(next) || "soon"}</span>`;
+  else if (next && next.id === "ef") headline = `Emergency fund full by <span>${when(next) || "soon"}</span>`;
+  else headline = `Your safety net is set. Next: <span>invest ${fmt$(p.steps.find(s => s.id === "roth").monthly || p.surplus)}/mo</span>`;
+
+  const bar = (icon, label, have, goal, text) => {
+    const pct = goal > 0 ? Math.min(100, Math.round(have / goal * 100)) : 100;
+    return `<div class="goal"><div class="goal-top"><span>${icon} ${label}</span><b>${text}</b></div>
+      <div class="goal-bar"><i style="width:${pct}%"></i></div></div>`;
+  };
+  const starterHave = Math.min(d.cash, RULES.starterEmergency);
+  const bars = [
+    bar("🛟", "Starter fund", starterHave, RULES.starterEmergency, `${fmt$(starterHave)} / ${fmt$(RULES.starterEmergency)}`),
+    p.snapshot.hiTotal > 0 ? bar("🔥", "High-interest debt", 0, p.snapshot.hiTotal, `${fmt$(p.snapshot.hiTotal)} left`) : "",
+    bar("🏦", "Emergency fund", Math.min(d.cash, p.efTarget), p.efTarget, `${fmt$(Math.min(d.cash, p.efTarget))} / ${fmt$(p.efTarget)}`),
+  ].join("");
+
+  $("#next-move").innerHTML = `
+    <p class="eyebrow">${d.name ? escapeHTML(d.name) + "'s" : "Your"} next move</p>
+    <h3 class="nm-big">${headline}</h3>
+    <div class="goals">${bars}</div>`;
 }
 
 function renderWhatIf() {
@@ -366,6 +440,7 @@ function renderOnePager() {
 }
 
 $("#print-btn").addEventListener("click", () => window.print());
+$("#share-btn").addEventListener("click", openSharePanel);
 
 // ---- Demo mode: fill in an example person in one click ------------------------
 $("#demo-btn").addEventListener("click", () => {
@@ -436,6 +511,9 @@ function restore(saved) {
 
 // Start on the welcome screen, offering to pick up where they left off
 updateFormHints();
+showReferralBanner();
+setupWaitlist();
+setupFeedback();
 const saved = loadProgress();
 if (saved && saved.data) {
   restore(saved);
