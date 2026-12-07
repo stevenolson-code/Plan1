@@ -39,21 +39,27 @@ async function drawShareCard(personaKey) {
 
   // Background: the same navy gradient as the personality card on the site
   const g = ctx.createLinearGradient(0, 0, W, H);
-  g.addColorStop(0, "#0f2a44"); g.addColorStop(1, "#1c3d5e");
+  g.addColorStop(0, "#0f172a"); g.addColorStop(1, "#1e293b");
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
   // Soft green glow in the corner
   const glow = ctx.createRadialGradient(W, 0, 0, W, 0, 700);
-  glow.addColorStop(0, "rgba(52,195,143,.35)"); glow.addColorStop(1, "rgba(52,195,143,0)");
+  glow.addColorStop(0, "rgba(94,234,212,.18)"); glow.addColorStop(1, "rgba(94,234,212,0)");
   ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
 
   ctx.textAlign = "center";
-  ctx.fillStyle = "#34c38f";
+  ctx.fillStyle = "#5eead4";
   ctx.font = font(700, 40);
   ctx.fillText("MY MONEY PERSONALITY", W / 2, 220);
 
-  ctx.font = font(400, 230);
-  ctx.fillText(persona.emoji, W / 2, 520);
+  // The personality's line icon, drawn from the same SVG path the site uses
+  ctx.fillStyle = "rgba(255,255,255,.06)";
+  roundRect(ctx, W / 2 - 130, 290, 260, 260, 60); ctx.fill();
+  ctx.save();
+  ctx.translate(W / 2 - 84, 336); ctx.scale(7, 7);       // 24px icon grid -> 168px
+  ctx.strokeStyle = "#5eead4"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.lineJoin = "round";
+  ctx.stroke(new Path2D(ICON_PATHS[persona.icon]));
+  ctx.restore();
 
   ctx.fillStyle = "#ffffff";
   ctx.font = font(800, 96);
@@ -69,7 +75,7 @@ async function drawShareCard(personaKey) {
   const bw = ctx.measureText(bias).width + 72;
   ctx.fillStyle = "rgba(255,255,255,.1)";
   roundRect(ctx, (W - bw) / 2, 960, bw, 76, 38); ctx.fill();
-  ctx.fillStyle = "#f2a541";
+  ctx.fillStyle = "#e2e8f0";
   ctx.fillText(bias, W / 2, 1011);
 
   // Footer: the call to action
@@ -79,7 +85,7 @@ async function drawShareCard(personaKey) {
   ctx.fillStyle = "#b5c3d3";
   ctx.font = font(500, 36);
   ctx.fillText("Take the 5-minute FirstPlan quiz", W / 2, 1240);
-  ctx.fillStyle = "#34c38f";
+  ctx.fillStyle = "#5eead4";
   ctx.font = font(700, 34);
   ctx.fillText(location.host + location.pathname.replace(/index\.html$/, ""), W / 2, 1296);
 
@@ -115,7 +121,7 @@ async function openSharePanel() {
   const blob = await new Promise(res => canvas.toBlob(res, "image/png"));
   const file = new File([blob], `firstplan-${key}.png`, { type: "image/png" });
   const link = shareLink(key);
-  const text = `I'm ${PERSONAS[key].name} ${PERSONAS[key].emoji} What's your money personality?`;
+  const text = `I got ${PERSONAS[key].name} on FirstPlan. What's your money personality?`;
 
   $("#share-img").src = URL.createObjectURL(blob);
   $("#share-link").value = link;
@@ -143,6 +149,6 @@ function showReferralBanner() {
   const key = new URLSearchParams(location.search).get("p");
   if (!key || !PERSONAS[key]) return; // only accept our own 4 keys, never raw text
   const p = PERSONAS[key];
-  $("#ref-banner").textContent = `${p.emoji} A friend got ${p.name}. Take the quiz to find your money personality.`;
+  $("#ref-banner").textContent = `A friend got ${p.name}. Take the quiz to find your money personality.`;
   $("#ref-banner").hidden = false;
 }

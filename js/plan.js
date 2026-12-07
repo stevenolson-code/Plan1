@@ -110,7 +110,7 @@ function buildPlan(d, startMonth = new Date().getMonth()) {
   const steps = [];
 
   steps.push({
-    id: "starter", icon: "🛟", title: `Starter emergency fund: ${fmt$(RULES.starterEmergency)}`,
+    id: "starter", icon: "shield", title: `Starter emergency fund: ${fmt$(RULES.starterEmergency)}`,
     why: "A small cushion so a flat tire or surprise bill doesn't go on a credit card.",
     when: done.starter, monthly: firstMonth.starter,
     status: d.cash >= RULES.starterEmergency ? "done" : "todo",
@@ -118,7 +118,7 @@ function buildPlan(d, startMonth = new Date().getMonth()) {
 
   if (d.match === "yes" || d.match === "unsure") {
     steps.push({
-      id: "match", icon: "🎁",
+      id: "match", icon: "percent",
       title: hasMatch ? `Get your full 401(k) match: contribute ${fmt$(matchMonthly)}/mo` : "Find out if your employer matches 401(k) savings",
       why: hasMatch
         ? `Your employer adds another ${fmt$(matchMonthly)} each month. That's an instant 100% return, better than any investment. Because it comes out before taxes, it only lowers your take-home by about ${fmt$(matchCost)}.`
@@ -130,7 +130,7 @@ function buildPlan(d, startMonth = new Date().getMonth()) {
 
   if (hiTotal > 0) {
     steps.push({
-      id: "hi", icon: "🔥",
+      id: "hi", icon: "card",
       title: `Pay off high-interest debt: ${fmt$(hiTotal)}`,
       why: `At ${Math.max(...hiDebts.map(x => x.rate))}% interest, every dollar you pay off "earns" that rate, guaranteed. The stock market can't promise that. Highest rate first.`,
       when: done.hi, monthly: firstMonth.hi, status: "todo",
@@ -138,7 +138,7 @@ function buildPlan(d, startMonth = new Date().getMonth()) {
   }
 
   steps.push({
-    id: "ef", icon: "🏦",
+    id: "ef", icon: "bank",
     title: `Full emergency fund: ${fmt$(efTarget)} (${efMonths} months of spending)`,
     why: efMonths === 6
       ? "Your income can change month to month, so a bigger cushion protects you. Keep it in a high-yield savings account."
@@ -148,7 +148,7 @@ function buildPlan(d, startMonth = new Date().getMonth()) {
   });
 
   steps.push({
-    id: "roth", icon: "🌱",
+    id: "roth", icon: "leaf",
     title: `Open and fund a Roth IRA: up to ${fmt$(RULES.rothLimit)}/yr`,
     why: "You pay tax now, while your income (and tax rate) is low, and it grows tax-free for life. For people early in their careers, it's one of the best accounts there is.",
     ongoing: true, monthly: firstMonth.roth || steady.roth, startsAfter: Math.max(done.ef ?? 0, done.hi ?? 0),
@@ -157,7 +157,7 @@ function buildPlan(d, startMonth = new Date().getMonth()) {
 
   if (d.slBal > 0) {
     steps.push({
-      id: "sl", icon: "🎓",
+      id: "sl", icon: "cap",
       title: slExtra ? `Pay down student loans faster: ${fmt$(d.slBal)}` : `Student loans: keep paying the minimum`,
       why: slExtra
         ? `At ${d.slRate}%, extra payments are a solid guaranteed return. Put leftover money here after your Roth IRA.`
@@ -171,7 +171,7 @@ function buildPlan(d, startMonth = new Date().getMonth()) {
   if (d.goals.includes("travel")) goalBits.push("a separate travel / big purchase fund");
   goalBits.push("raising your 401(k) toward 15% of income");
   steps.push({
-    id: "invest", icon: "📈", title: "Invest more and fund your bigger goals",
+    id: "invest", icon: "trend", title: "Invest more and fund your bigger goals",
     why: "Anything left goes to " + goalBits.join(", ") + ".",
     ongoing: true, monthly: firstMonth.invest || steady.invest, status: "todo",
   });

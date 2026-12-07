@@ -1,77 +1,95 @@
 /* ==========================================================================
-   quiz.js — the money personality & risk questionnaire.
+   quiz.js — the money personality & risk questionnaire (v2).
 
-   Each answer can add points in two separate ways:
-     risk:  willingness to take investment risk (0 = none, 3 = a lot)
-     tags:  behavioral tendencies (steady, fomo, worrier, avoider)
-   The horizon question measures risk CAPACITY (ability), not tolerance.
-   Real advisors look at both: how much risk you can afford, and how much
-   you can stomach without making emotional decisions.
+   7 questions, and each one measures exactly ONE thing:
+     3 RISK TOLERANCE questions  (willingness: how much risk you'll accept)
+     3 BEHAVIOR questions        (which money personality you lean toward)
+     1 TIME HORIZON question     (risk CAPACITY: how much risk you can afford)
+
+   Why v2? In v1 some answers counted toward two things at once. "Jump into
+   a hot crypto coin" raised your risk tolerance score, but that's FOMO, not
+   tolerance, so it pushed Thrill Seekers into portfolios that were too
+   aggressive. Now behavior and risk are scored separately.
+
+   Fairness rule for the behavior questions: every question has exactly one
+   answer for each of the four personalities, and every answer is worth the
+   same 2 points. No personality can win just because it had more chances.
+
+   Sources for the risk questions: the "market drop" and "range of outcomes"
+   formats are common in advisor questionnaires and risk-tolerance research
+   (e.g., Grable & Lytton, 1999). The "which statement describes you" question
+   follows the Federal Reserve's Survey of Consumer Finances risk question.
    ========================================================================== */
 
 const QUESTIONS = [
-  {
+  { // RISK 1
+    kind: "risk",
     q: "The stock market drops 25% in one month. Your $5,000 is now $3,750. What do you do?",
     a: [
-      { t: "Sell everything before it gets worse", risk: 0, tags: { worrier: 2 } },
-      { t: "Sell some so I can sleep at night",     risk: 1, tags: { worrier: 1 } },
-      { t: "Do nothing and wait it out",            risk: 2, tags: { steady: 1 } },
-      { t: "Buy more. Stocks are on sale",          risk: 3, tags: { steady: 2 } },
+      { t: "Sell everything before it gets worse", risk: 0 },
+      { t: "Sell some so I can sleep at night",     risk: 1 },
+      { t: "Do nothing and wait it out",            risk: 2 },
+      { t: "Buy more. Stocks are on sale",          risk: 3 },
     ],
   },
-  {
+  { // BEHAVIOR 1
+    kind: "behavior",
     q: "A friend made 40% on a crypto coin last month and won't stop talking about it. You…",
     a: [
-      { t: "Jump in now before I miss out",                 risk: 3, tags: { fomo: 3 } },
-      { t: "Put in a little, just to be part of it",        risk: 2, tags: { fomo: 1 } },
-      { t: "Ask how it works, then probably pass",          risk: 1, tags: { steady: 1 } },
-      { t: "Ignore it. Way too risky for me",               risk: 0, tags: { worrier: 1 } },
+      { t: "Jump in now before I miss out",                     tags: { fomo: 2 } },
+      { t: "Look into it, and only buy if it fits my plan",     tags: { steady: 2 } },
+      { t: "Pass. Losing money would feel awful",               tags: { worrier: 2 } },
+      { t: "Tune out. Money talk isn't really my thing",        tags: { avoider: 2 } },
     ],
   },
-  {
+  { // RISK 2
+    kind: "risk",
     q: "Which would you rather own for the next year?",
     a: [
-      { t: "A guaranteed 4% gain",                                     risk: 0, tags: { worrier: 1 } },
-      { t: "Somewhere between −5% and +12%",                           risk: 1, tags: {} },
-      { t: "Somewhere between −15% and +25%",                          risk: 2, tags: {} },
-      { t: "Somewhere between −30% and +45%",                          risk: 3, tags: { fomo: 1 } },
+      { t: "A guaranteed 4% gain",               risk: 0 },
+      { t: "Somewhere between −5% and +12%",     risk: 1 },
+      { t: "Somewhere between −15% and +25%",    risk: 2 },
+      { t: "Somewhere between −30% and +45%",    risk: 3 },
     ],
   },
-  {
-    q: "How often do you check your bank account?",
+  { // BEHAVIOR 2
+    kind: "behavior",
+    q: "How often do you check your bank or investing apps?",
     a: [
-      { t: "Every day, sometimes more",          tags: { worrier: 1 } },
-      { t: "About once a week",                  tags: { steady: 2 } },
-      { t: "Only when I have to",                tags: { avoider: 1 } },
-      { t: "Honestly, I'd rather not know",      tags: { avoider: 3 } },
+      { t: "Several times a day, especially when markets move", tags: { fomo: 2 } },
+      { t: "Every day. I get uneasy if I don't",                 tags: { worrier: 2 } },
+      { t: "About once a week, as a routine",                    tags: { steady: 2 } },
+      { t: "Only when I have to",                                tags: { avoider: 2 } },
     ],
   },
-  {
-    q: "When thinking about money, you mostly feel…",
+  { // BEHAVIOR 3 (also breaks ties: it's the most direct self-description)
+    kind: "behavior", tiebreak: true,
+    q: "When you think about money, you mostly feel…",
     a: [
-      { t: "Anxious. It never feels like enough",            tags: { worrier: 2 } },
-      { t: "Overwhelmed, so I avoid thinking about it",      tags: { avoider: 2 } },
-      { t: "Excited. I like the thrill of growing it",       tags: { fomo: 2 } },
-      { t: "In control. I have a system",                    tags: { steady: 2 } },
+      { t: "Anxious. It never feels like enough",        tags: { worrier: 2 } },
+      { t: "Overwhelmed, so I avoid thinking about it",  tags: { avoider: 2 } },
+      { t: "Excited. I like the thrill of growing it",   tags: { fomo: 2 } },
+      { t: "In control. I have a system",                tags: { steady: 2 } },
     ],
   },
-  {
-    q: "You get a surprise $1,000. Where does it go?",
+  { // RISK 3 (Survey of Consumer Finances style)
+    kind: "risk",
+    q: "Which statement best describes the risk you're willing to take with money you invest?",
     a: [
-      { t: "Spent before I really think about it",           tags: { avoider: 2 } },
-      { t: "Straight into savings, untouched",               tags: { worrier: 1 } },
-      { t: "Into a hot stock or crypto",                     tags: { fomo: 2 } },
-      { t: "Split it: some fun, most saved or invested",     tags: { steady: 2 } },
+      { t: "I'm not willing to take any risk",                       risk: 0 },
+      { t: "Average risk, for average returns",                      risk: 1 },
+      { t: "Above-average risk, for above-average returns",          risk: 2 },
+      { t: "Substantial risk, for the chance of substantial returns", risk: 3 },
     ],
   },
-  {
+  { // CAPACITY
+    kind: "horizon",
     q: "When will you need most of the money you invest?",
-    capacityQuestion: true,
     a: [
-      { t: "Within 3 years",                capacity: 0 },
-      { t: "In 3 to 10 years",              capacity: 1 },
-      { t: "In 10+ years",                  capacity: 2 },
-      { t: "Not until retirement",          capacity: 3 },
+      { t: "Within 3 years",        capacity: 0 },
+      { t: "In 3 to 10 years",      capacity: 1 },
+      { t: "In 10+ years",          capacity: 2 },
+      { t: "Not until retirement",  capacity: 3 },
     ],
   },
 ];
@@ -81,7 +99,7 @@ const QUESTIONS = [
 const PERSONAS = {
   steady: {
     name: "The Steady Builder",
-    emoji: "🧱",
+    icon: "layers",
     bias: "Watch out for: overconfidence",
     summary: "You have a system and you stick to it. That's the single most valuable trait in investing, because most returns are lost to emotional decisions, not bad picks.",
     blindSpot: "Because things are working, it's easy to set it and forget it for too long. Your plan needs a check-up when your life changes.",
@@ -93,7 +111,7 @@ const PERSONAS = {
   },
   fomo: {
     name: "The Thrill Seeker",
-    emoji: "🚀",
+    icon: "bolt",
     bias: "Watch out for: herd behavior & FOMO",
     summary: "You're excited by markets, which is a real asset: you'll actually engage with your money. The risk is chasing whatever is hot right after it has already gone up.",
     blindSpot: "Buying after big run-ups and selling after drops is how most people end up earning less than the funds they own.",
@@ -105,7 +123,7 @@ const PERSONAS = {
   },
   worrier: {
     name: "The Cautious Guardian",
-    emoji: "🛡️",
+    icon: "shield",
     bias: "Watch out for: loss aversion",
     summary: "You protect what you have, and you're great at saving. But losses feel about twice as painful as equal gains feel good, which can keep too much of your money in cash.",
     blindSpot: "Over decades, inflation quietly shrinks cash. Being \"too safe\" is its own kind of risk.",
@@ -117,7 +135,7 @@ const PERSONAS = {
   },
   avoider: {
     name: "The Avoider",
-    emoji: "🙈",
+    icon: "eyeoff",
     bias: "Watch out for: the ostrich effect",
     summary: "Money stresses you out, so you'd rather not look. That's extremely common, and the fix isn't more willpower. It's a system that works without you.",
     blindSpot: "Not looking at debt doesn't stop interest from growing, and small leaks add up quietly.",
@@ -129,9 +147,10 @@ const PERSONAS = {
   },
 };
 
-// ---- Scoring ----------------------------------------------------------------
-// answers = array of answer indexes, one per question
-function scoreQuiz(answers, age) {
+// ---- Scoring ------------------------------------------------------------------
+// d = the discovery-form answers (optional). Used to adjust risk CAPACITY with
+// facts we already know, instead of asking more questions.
+function scoreQuiz(answers, age, d) {
   let riskPts = 0, riskMax = 0, capacity = 2;
   const tags = { steady: 0, fomo: 0, worrier: 0, avoider: 0 };
 
@@ -143,22 +162,34 @@ function scoreQuiz(answers, age) {
     for (const k in (pick.tags || {})) tags[k] += pick.tags[k];
   });
 
-  // Tolerance: 0–3 scale from the risk questions
+  // Tolerance: the 3 risk answers averaged onto a 0–3 scale
   const tolerance = Math.round((riskPts / (riskMax || 1)) * 3);
 
-  // Capacity: the horizon answer, nudged down if you're older
-  if (age >= 45 && capacity > 1) capacity -= 1;
+  // Capacity starts from the time horizon, then real-life limits pull it down:
+  const capacityReasons = [];
+  if (age >= 45) capacityReasons.push("you're closer to needing the money");
+  if (d) {
+    if (d.spending > 0 && d.cash < d.spending) capacityReasons.push("you have less than a month of spending saved");
+    if (d.ccBal > 0 || (d.otherBal > 0 && d.otherRate >= RULES.highInterest)) capacityReasons.push("you're carrying high-interest debt");
+    if (d.stability === "variable") capacityReasons.push("your income varies month to month");
+  }
+  // One level down at most: these are reasons to be careful, not to avoid investing
+  if (capacityReasons.length && capacity > 0) capacity -= 1;
 
   // Final profile: average of willingness and ability, but never above ability.
   // This mirrors how advisors resolve a mismatch between the two.
   const level = Math.min(capacity, Math.ceil((tolerance + capacity) / 2));
 
-  // Personality = the tendency with the most points.
-  // Ties: pick the habit that most needs coaching, so we never hide a real
-  // blind spot behind "you're doing great". Steady Builder only wins outright.
-  const TIE_ORDER = ["avoider", "fomo", "worrier", "steady"];
+  // Personality = the tendency with the most points. With 3 behavior questions
+  // a tie means all three answers pointed different ways. Then we go with the
+  // "how do you feel about money" answer, the most direct self-description.
   const top = Math.max(...Object.values(tags));
-  const persona = TIE_ORDER.find(k => tags[k] === top);
+  const tied = Object.keys(tags).filter(k => tags[k] === top);
+  const FEELING_Q = QUESTIONS.findIndex(q => q.tiebreak);
+  const feelingPick = QUESTIONS[FEELING_Q].a[answers[FEELING_Q]];
+  const feelingTag = feelingPick ? Object.keys(feelingPick.tags)[0] : null;
+  const TIE_ORDER = ["avoider", "fomo", "worrier", "steady"]; // only if that answer is missing
+  const persona = tied.includes(feelingTag) ? feelingTag : TIE_ORDER.find(k => tied.includes(k));
 
-  return { tolerance, capacity, level, persona, tags };
+  return { tolerance, capacity, level, persona, tags, capacityReasons };
 }

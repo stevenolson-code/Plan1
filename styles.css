@@ -471,3 +471,104 @@ main { max-width: 920px; margin: 0 auto; padding: 32px 24px 48px; }
   .land-title { margin-top: 48px; }
 }
 @media print { .fb-open, .fb-panel, .waitlist { display: none !important; } }
+
+/* ==========================================================================
+   Finance-grade restyle (Dec 2026)
+   Modeled on how leading money apps (Monarch, Copilot, YNAB) look:
+   - neutral backgrounds, one brand color used sparingly
+   - thin borders instead of heavy shadows
+   - line icons instead of emojis
+   - numbers in "tabular" figures so digits line up like a statement
+   These rules come last in the file, so they override the earlier ones.
+   ========================================================================== */
+:root {
+  --navy: #0f172a;        /* ink: headings, primary buttons */
+  --navy-2: #1e293b;
+  --green: #0f766e;       /* brand: deep teal-green, used for emphasis only */
+  --green-soft: #eef7f5;
+  --mint: #5eead4;        /* accent on dark surfaces */
+  --amber: #b45309;
+  --amber-soft: #fdf6ec;
+  --red: #b91c1c;
+  --red-soft: #fdf2f2;
+  --bg: #f8fafc;
+  --text: #0f172a;
+  --muted: #64748b;
+  --line: #e2e8f0;
+  --radius: 12px;
+  --shadow: 0 1px 2px rgba(15, 23, 42, .04);
+}
+body { font-feature-settings: "cv11", "ss01"; letter-spacing: -.005em; }
+.v, .pv-big, .nm-big, .callout .v, .stat .v, .pct-v, .wi-when, .goal-top b, output, .op-stats strong { font-variant-numeric: tabular-nums; }
+h1, h2, h3, h4 { letter-spacing: -.02em; }
+.eyebrow { color: var(--muted); letter-spacing: .06em; font-weight: 600; }
+
+/* Icons */
+.ic { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; vertical-align: -.125em; flex: none; }
+[data-icon] { display: inline-flex; }
+.btn .ic { margin-right: 6px; }
+
+/* Buttons: flat, crisp */
+.btn { border-radius: 10px; font-weight: 600; }
+.btn.primary { background: var(--navy); }
+.btn.primary:hover { background: #334155; }
+.btn.ghost { background: #fff; border: 1px solid var(--line); }
+
+/* Cards: borders, not shadows */
+.card, .feature, .p-tile, .faq details, .how li, .prio, .stat { box-shadow: none; border: 1px solid var(--line); }
+
+/* Landing */
+.on-welcome { background: #fff; }
+.hl { color: var(--green); }
+.privacy { display: flex; align-items: center; gap: 6px; }
+.pv-card { box-shadow: 0 12px 32px rgba(15, 23, 42, .10), 0 0 0 1px rgba(15, 23, 42, .04); border-radius: 14px; }
+.pv-main { background: var(--navy); }
+.pv-persona > span { font-size: 22px; color: var(--green); background: var(--green-soft); border-radius: 10px; width: 44px; height: 44px; }
+.pv-bars i:nth-child(1) { background: #0f766e !important; }
+.pv-bars i:nth-child(2) { background: #94a3b8 !important; }
+.pv-bars i:nth-child(3) { background: #cbd5e1 !important; }
+.f-icon { font-size: 20px; color: var(--green); background: var(--green-soft); border-radius: 10px; width: 40px; height: 40px; }
+.p-tile > span { font-size: 26px; color: var(--navy); width: 52px; height: 52px; display: grid; place-items: center; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+.land-title { letter-spacing: -.025em; }
+.faq details { border-radius: 10px; }
+
+/* Form */
+.chip span { border-radius: 8px; border-width: 1px; }
+.chip input:checked + span { background: var(--navy); border-color: var(--navy); color: #fff; }
+.form input, .form select { border-width: 1px; border-radius: 8px; }
+.answer { border-width: 1px; border-radius: 10px; }
+.answer.picked { background: var(--green-soft); border-color: var(--green); }
+.answer.picked .letter { background: var(--navy); }
+
+/* Plan */
+.persona { background: var(--navy); }
+.persona-emoji { font-size: 30px; width: 60px; height: 60px; border-radius: 14px; color: var(--mint); background: rgba(255, 255, 255, .06); }
+.tag { background: rgba(255, 255, 255, .08); color: #e2e8f0; border-radius: 6px; }
+.prio-icon { font-size: 20px; width: 40px; height: 40px; color: var(--navy); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; }
+.badge { border-radius: 6px; display: inline-flex; align-items: center; gap: 4px; }
+.badge .ic { width: 12px; height: 12px; stroke-width: 2.5; }
+.stat { border-top-width: 1px; position: relative; }
+.stat::before { content: ""; position: absolute; left: 0; top: 14px; bottom: 14px; width: 3px; border-radius: 0 3px 3px 0; background: var(--line); }
+.stat.good::before { background: var(--green); }
+.stat.ok::before { background: #d97706; }
+.stat.bad::before { background: var(--red); }
+.flow-item:nth-child(1) { background: #e6f2f0; }
+.flow-item:nth-child(2) { background: #eef2f7; }
+.flow-item:nth-child(3) { background: #f4f1ea; }
+.flow-item:nth-child(4) { background: #f1f0f7; }
+.goal-bar i { background: var(--green); }
+.next-move { border: 1px solid var(--line); }
+.tip, .wi-big { background: var(--bg); border: 1px solid var(--line); }
+.whatif { border: 1px solid var(--line); }
+.whatif-on .whatif { border-color: var(--green); }
+.whatif-on .stats .stat, .whatif-on #this-month { outline: none; }
+.waitlist { background: #fff; border-color: var(--line); }
+.ref-banner { background: var(--green-soft); border: 1px solid #cfe7e2; }
+
+/* Feedback: a 1-5 scale, like a survey */
+.fb-open { display: inline-flex; align-items: center; gap: 6px; border-radius: 10px; }
+.fb-stars { gap: 6px; }
+.fb-star { font-size: 15px; font-weight: 600; width: 44px; height: 40px; border: 1px solid var(--line); border-radius: 8px; color: var(--text); background: #fff; }
+.fb-star.on { background: var(--navy); border-color: var(--navy); color: #fff; }
+.fb-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: -4px; width: 244px; }
+.stat, .stat.good, .stat.ok, .stat.bad { border-top: 1px solid var(--line); }

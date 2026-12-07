@@ -39,10 +39,10 @@ const PORTFOLIOS = [
 ];
 
 const ASSET_INFO = {
-  us:    { label: "U.S. stocks",          example: "Total U.S. stock market index fund", color: "#0f2a44" },
-  intl:  { label: "International stocks", example: "Total international stock index fund", color: "#3a7ca5" },
-  bonds: { label: "Bonds",                example: "Total U.S. bond market index fund",    color: "#34c38f" },
-  cash:  { label: "Cash",                 example: "High-yield savings or money market",   color: "#f2a541" },
+  us:    { label: "U.S. stocks",          example: "Total U.S. stock market index fund", color: "#0f172a" },
+  intl:  { label: "International stocks", example: "Total international stock index fund", color: "#0f766e" },
+  bonds: { label: "Bonds",                example: "Total U.S. bond market index fund",    color: "#94a3b8" },
+  cash:  { label: "Cash",                 example: "High-yield savings or money market",   color: "#cbd5e1" },
 };
 
 // ---- Planning rules of thumb (2026) -----------------------------------------
